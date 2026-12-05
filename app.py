@@ -612,8 +612,9 @@ with tab5:
 
     st.markdown("---")
     if all_stus:
+            if all_stus:
         st.write(f"**Orodha ya Wanafunzi & Index Numbers Zao ({len(all_stus)}):**")
-                for sid, sadm, sname, slvl, sphoto in all_stus:
+        for sid, sadm, sname, slvl, sphoto in all_stus:
             c_img, c_txt = st.columns([1, 5])
             with c_img:
                 if sphoto:
