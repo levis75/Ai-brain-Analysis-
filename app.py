@@ -319,30 +319,113 @@ with c3:
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Student Exam & Print", "📸 2. Auto-Mark & Copy Check", "🧠 3. Weakness & Remedial", "🗂️ 4. Matokeo Yangu", "👨‍🎓 5. Student Profiles & Photo"])
 
 with tab1:
-    st.subheader("📝 Tengeneza & Print Mtihani Wenye Jina, Picha & Ngazi ya Mwanafunzi")
+    def get_exam_board_info(country_str, level_str):
+    if "University" in level_str:
+        return "UNIVERSITY SENATE EXAMINATION (Compulsory Q1 + Optional Section B)"
+    if "TVET" in level_str:
+        if "Kenya" in country_str:
+            return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION (Section A: 40 Marks, Section B: 60 Marks)"
+        return f"{country_str.split()[1].upper()} TECHNICAL & VOCATIONAL BOARD EXAMINATION"
+    if "Kenya" in country_str:
+        if "Primary" in level_str: return "KNEC KPSEA — KENYA PRIMARY SCHOOL EDUCATION ASSESSMENT (CBC)"
+        if "Junior" in level_str: return "KNEC KJSEA — KENYA JUNIOR SCHOOL EDUCATION ASSESSMENT (CBC)"
+        return "KNEC KCSE — KENYA CERTIFICATE OF SECONDARY EDUCATION"
+    if "Uganda" in country_str: return "UNEB — UGANDA NATIONAL EXAMINATIONS BOARD (PLE / UCE / UACE)"
+    if "Tanzania" in country_str: return "NECTA — NATIONAL EXAMINATIONS COUNCIL OF TANZANIA (PSLE / CSEE / ACSEE)"
+    if "Nigeria" in country_str: return "WAEC / NECO — WEST AFRICAN EXAMINATIONS COUNCIL"
+    if "South Africa" in country_str: return "DBE — NATIONAL SENIOR CERTIFICATE (NSC / CAPS)"
+    if "UK" in country_str: return "UK OFFICIAL EXAMINATION BOARD (GCSE / A-LEVEL / PEARSON)"
+    if "USA" in country_str: return "USA STANDARDIZED & COMMON CORE / AP EXAMINATION"
+    if "China" in country_str: return "CHINA NATIONAL STANDARD / GAOKAO PREPARATORY EXAMINATION"
+    if "India" in country_str: return "CBSE / ICSE — CENTRAL BOARD OF SECONDARY EDUCATION"
+    if "Canada" in country_str: return "CANADIAN PROVINCIAL CURRICULUM EXAMINATION"
+    return "OFFICIAL SCHOOL EXAMINATION"
+
+def draw_exam_diagram(board_title, subject_txt, topic_txt):
+    img = Image.new("RGB", (820, 380), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([10, 10, 810, 370], outline=(15, 23, 42), width=3)
+    d.text((25, 20), f"{board_title[:48]} — {subject_txt.upper()}", fill=(15, 23, 42))
+
+    subj_low = (subject_txt + " " + topic_txt).lower()
+    if any(k in subj_low for k in ["bio", "cell", "plant", "heart", "digest", "resp", "eye", "tooth", "anat", "med", "nurs"]):
+        d.ellipse([230, 85, 570, 315], outline=(22, 101, 52), width=6, fill=(220, 252, 231))
+        d.ellipse([250, 105, 550, 295], outline=(21, 128, 61), width=3)
+        d.ellipse([365, 165, 445, 235], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
+        d.ellipse([290, 145, 345, 185], fill=(234, 179, 8), outline=(161, 98, 7), width=2)
+        d.ellipse([465, 225, 515, 260], fill=(37, 99, 235), outline=(30, 64, 175), width=2)
+    elif any(k in subj_low for k in ["phys", "circuit", "electr", "light", "wave", "force", "eng", "mech", "ict", "comp", "net"]):
+        d.rectangle([250, 100, 550, 290], outline=(15, 23, 42), width=4)
+        d.line([250, 185, 250, 205], fill=(255, 255, 255), width=8)
+        d.line([225, 185, 275, 185], fill=(220, 38, 38), width=5)
+        d.line([238, 205, 262, 205], fill=(15, 23, 42), width=5)
+        d.ellipse([375, 75, 425, 125], fill=(254, 240, 138), outline=(15, 23, 42), width=3)
+        d.rectangle([365, 275, 435, 305], fill=(186, 230, 253), outline=(15, 23, 42), width=3)
+    else:
+        d.polygon([(400, 80), (240, 300), (560, 300)], outline=(30, 58, 138), fill=(219, 234, 254), width=4)
+        d.line([(400, 80), (400, 300)], fill=(220, 38, 38), width=3)
+
+    d.line([(150, 130), (275, 140)], fill=(220, 38, 38), width=3)
+    d.text((120, 120), "X", fill=(220, 38, 38))
+    d.line([(650, 195), (435, 195)], fill=(220, 38, 38), width=3)
+    d.text((662, 185), "Y", fill=(220, 38, 38))
+    d.line([(650, 265), (505, 250)], fill=(220, 38, 38), width=3)
+    d.text((662, 255), "Z", fill=(220, 38, 38))
+    d.text((25, 342), "Examine the diagram above carefully and answer Question 1.", fill=(71, 85, 105))
+    return img
+
+with tab1:
+    st.subheader("📝 Tengeneza & Print Mtihani Rasmi (KNEC, KCSE, CBC, TVET, University, UNEB, WAEC, CBSE...)")
+    auto_board = get_exam_board_info(country, edu_level)
+    exam_board = st.text_input("🏛️ Baraza / Aina ya Mtihani (Unaweza kubadilisha mfano KNEC, CDACC, KASNEB, KCSE, UNEB, WAEC):", value=auto_board)
+
     students_db = get_students(st.session_state.login_id)
     stu_options = ["General Class Exam (Bila Mwanafunzi Maalum)"] + [f"{s[2]} (Adm: {s[1]} | {s[3]})" for s in students_db]
     selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi wa Kuweka Picha & Jina Kwenye Mtihani:", stu_options)
 
     g1, g2, g3 = st.columns(3)
     with g1:
-        gen_subj = st.text_input("📘 Somo:", value="Mathematics / ICT", key="g_sub")
+        gen_subj = st.text_input("📘 Somo / Course Unit:", value="Biology / ICT / Engineering", key="g_sub")
     with g2:
-        gen_topic = st.text_input("🎯 Mada (Topic):", value="Algebra & Problem Solving", key="g_top")
+        gen_topic = st.text_input("🎯 Mada (Topic / Module):", value="Cell Structure / Computer Hardware", key="g_top")
     with g3:
-        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 5, 20, 10)
+        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 5, 20, 8)
 
-    if st.button("✨ Tengeneza Karatasi ya Mtihani Tayari Ku-Print", use_container_width=True):
-        stu_header_info = selected_stu_label if "General" not in selected_stu_label else f"Class: {class_name} | Student Name: ____________________"
+    include_diagram = st.checkbox("🖼️ Weka Swali la Mchoro (Diagram labeled X, Y, Z — 'Name part X & state its function')", value=True)
+
+    if st.button("✨ Tengeneza Mtihani Rasmi & Marking Scheme", use_container_width=True):
+        stu_header_info = selected_stu_label if "General" not in selected_stu_label else f"Class/Course: {class_name} | Candidate Name: ________________________ | Reg/Index No: ____________"
+        diagram_instruction = f"""
+        CRITICAL DIAGRAM RULE:
+        - Question 1 MUST refer to the printed diagram above labeled X, Y, and Z!
+        - Ask: "1. The diagram above shows a structure/setup in {gen_topic}."
+          (a) Identify the parts labeled X, Y, and Z. [3 marks]
+          (b) State TWO functions of part X. [2 marks]
+          (c) Explain what happens if part Y fails or is damaged. [2 marks]
+        """ if include_diagram else ""
+
         exam_prompt = f"""
-        Create a printable {edu_level} exam paper for {st.session_state.school_name} ({country}) prepared by {st.session_state.full_name}.
-        Student Details: {stu_header_info}. Subject: {gen_subj} | Topic: {gen_topic} | Questions: {gen_q_count}.
-        Include a clean header, questions suited to {edu_level}, and a MARKING SCHEME at the bottom.
+        Create an authentic, official examination paper following the EXACT real-world format of: **{exam_board}** for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by {st.session_state.full_name}.
+        Candidate Info: {stu_header_info}
+        Subject / Course Unit: {gen_subj} | Topic / Module: {gen_topic} | Total Questions: {gen_q_count}.
+
+        STRICT EXAM FORMATTING RULES FOR {exam_board}:
+        1. Start with the official header of **{exam_board}**: Institution Name ({st.session_state.school_name}), Exam Title, Subject/Unit Code & Name, Duration, Candidate's Name, Admission/Index/Registration Number, Signature, Date, and official "INSTRUCTIONS TO CANDIDATES".
+        2. Match the exact structure of {exam_board}:
+           - If KNEC/CDACC TVET: Divide into Section A (Short Structured Questions - 40 Marks) and Section B (Analytical/Practical Questions - 60 Marks).
+           - If University: Question 1 Compulsory (30 Marks) + Section B (Answer any two questions, 20 Marks each).
+           - If KPSEA/KJSEA (CBC): Use Competency-Based structured tasks and real-life scenarios.
+           - If KCSE / UNEB / NECTA / WAEC / GCSE / CBSE: Follow that exact board's official question style!
+        3. Include dotted answer lines (................................................................................) after questions where appropriate, and show exact marks in brackets like [2 marks] or [4 marks] at the right margin.
+        {diagram_instruction}
+        4. At the bottom, after a clear separator line, provide the complete **OFFICIAL MARKING SCHEME** with clear point-by-point mark allocation.
         """
-        with st.spinner("AI inatayarisha karatasi ya mtihani..."):
-            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.5, max_tokens=2000)
+        with st.spinner(f"AI inatayarisha mtihani rasmi wa {exam_board}..."):
+            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2300)
             st.session_state.generated_exam_txt = er.choices[0].message.content
             st.session_state.last_scheme = er.choices[0].message.content
+            st.session_state.has_diag = include_diagram
+            st.session_state.active_board = exam_board
 
     if "generated_exam_txt" in st.session_state:
         if "General" not in selected_stu_label:
@@ -350,12 +433,15 @@ with tab1:
             s_rec = students_db[idx_s]
             h1, h2 = st.columns([1, 4])
             with h1:
-                if s_rec[4]:
-                    st.image(base64.b64decode(s_rec[4]), width=95)
+                if s_rec[4]: st.image(base64.b64decode(s_rec[4]), width=95)
             with h2:
-                st.info(f"🪪 **OFFICIAL EXAM PAPER** | **Shule:** {st.session_state.school_name} | **Mwanafunzi:** {s_rec[2]} (Adm: {s_rec[1]}) | **Ngazi:** {s_rec[3]}")
+                st.info(f"🪪 **OFFICIAL CANDIDATE PAPER** | **Institution:** {st.session_state.school_name} | **Student:** {s_rec[2]} (Reg/Adm: {s_rec[1]}) | **Level:** {s_rec[3]}")
+
+        if st.session_state.get("has_diag"):
+            st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption="Fig. 1: Examine the diagram above carefully to answer Question 1.", use_container_width=True)
+
         st.markdown(st.session_state.generated_exam_txt)
-        st.download_button("🖨️ Pakua Karatasi ya Mtihani Tayari Ku-Print (.TXT)", data=st.session_state.generated_exam_txt.encode("utf-8"), file_name=f"Exam_{gen_subj}.txt", mime="text/plain", use_container_width=True)
+        st.download_button("🖨️ Pakua Karatasi ya Mtihani Tayari Ku-Print (.TXT)", data=st.session_state.generated_exam_txt.encode("utf-8"), file_name=f"Official_Exam_{gen_subj}.txt", mime="text/plain", use_container_width=True)
 
 with tab2:
     st.subheader("📸 Sahihisha Picha (Hadi 50) + Gundua Waliocopy (Levis vs James) au Kitabuni")
