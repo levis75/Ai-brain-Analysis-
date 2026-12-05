@@ -464,7 +464,6 @@ with tab1:
 
         exam_body = st.session_state.generated_exam_txt
         q_num_disp = st.session_state.get("diag_q_saved", 2)
-        if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
 with tab2:
     st.subheader("📸 Sahihisha Picha (Hadi 50) + Gundua Waliocopy (Levis vs James) au Kitabuni")
     sc1, sc2 = st.columns(2)
