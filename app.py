@@ -7,8 +7,8 @@ import io, base64, json, sqlite3, hashlib, os
 st.set_page_config(page_title="AI Brain Analytics — Complete School & Exam Suite", page_icon="🎓", layout="wide")
 
 def get_bg_css():
-    if os.path.exists("school_teachers.jpg"):
-        with open("school_teachers.jpg", "rb") as f:
+    if os.path.exists("file_000000007a3c82109b64eb12eb2cfaaa.png"):
+        with open("file_000000007a3c82109b64eb12eb2cfaaa.png", "rb") as f:
             b64_bg = base64.b64encode(f.read()).decode("utf-8")
         return f"""
         [data-testid="stAppViewContainer"], .stApp {{
