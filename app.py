@@ -320,9 +320,9 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Student Exam & Print", "📸 2.
 
 with tab1:
     def get_exam_board_info(country_str, level_str):
-    boards = {"Kenya": "KNEC (KCSE / KPSEA / KJSEA / TVET)", "Uganda": "UNEB (PLE / UCE / UACE)", "Tanzania": "NECTA (PSLE / CSEE / ACSEE)", "Nigeria": "WAEC / NECO", "South Africa": "DBE (NSC / CAPS)", "UK": "UK GCSE / A-LEVEL", "USA": "USA COMMON CORE / AP", "China": "CHINA GAOKAO STANDARD", "India": "CBSE / ICSE BOARD", "Canada": "CANADIAN PROVINCIAL BOARD"}
-    b = next((v for k, v in boards.items() if k in country_str), "OFFICIAL EXAMINATION BOARD")
-    return f"UNIVERSITY SENATE EXAM ({b})" if "University" in level_str else f"{b} — {level_str.upper()}"
+        boards = {"Kenya": "KNEC (KCSE / KPSEA / KJSEA / TVET)", "Uganda": "UNEB (PLE / UCE / UACE)", "Tanzania": "NECTA (PSLE / CSEE / ACSEE)", "Nigeria": "WAEC / NECO", "South Africa": "DBE (NSC / CAPS)", "UK": "UK GCSE / A-LEVEL", "USA": "USA COMMON CORE / AP", "China": "CHINA GAOKAO STANDARD", "India": "CBSE / ICSE BOARD", "Canada": "CANADIAN PROVINCIAL BOARD"}
+        b = next((v for k, v in boards.items() if k in country_str), "OFFICIAL EXAMINATION BOARD")
+        return f"UNIVERSITY SENATE EXAM ({b})" if "University" in level_str else f"{b} — {level_str.upper()}"
 def draw_exam_diagram(board_title, subject_txt, topic_txt):
     img = Image.new("RGB", (820, 380), (255, 255, 255))
     d = ImageDraw.Draw(img)
