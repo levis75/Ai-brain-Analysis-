@@ -199,23 +199,6 @@ with p_col2:
         <p style="margin:4px 0 0 0; color:#93C5FD !important;">👤 <b>{st.session_state.full_name}</b> • 📘 {st.session_state.department} • 🛡️ Enterprise School Analytics</p>
     </div>
     """, unsafe_allow_html=True)
-        exam_body = st.session_state.generated_exam_txt
-        q_num_disp = st.session_state.get("diag_q_saved", 3)
-        if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
-            part_before, part_after = exam_body.split("[[DIAGRAM_HERE]]", 1)
-            st.markdown(part_before)
-            st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
-            st.markdown(part_after)
-        else:
-            if st.session_state.get("has_diag"):
-                st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
-            st.markdown(exam_body.replace("[[DIAGRAM_HERE]]", ""))
-
-        clean_html_body = exam_body.replace("[[DIAGRAM_HERE]]", f"[SEE FIG. 1 DIAGRAM FOR QUESTION {q_num_disp}]").replace("\n", "<br>")
-        printable_html = f"<html><head><meta charset='utf-8'><style>body{{font-family:Arial,sans-serif;padding:30px;color:#111827;line-height:1.6;}}.header{{background:{c_hex};color:white;padding:20px;border-radius:10px;text-align:center;border-bottom:5px solid #F59E0B;}}.meta{{border:1px solid #CBD5E1;padding:12px;margin:15px 0;background:#F8FAFC;font-weight:bold;}}</style></head><body><div class='header'><h1>{st.session_state.school_name.upper()}</h1><h2>{c_title.upper()}</h2><p>{gen_subj.upper()} — {p_t}</p></div><div class='meta'>Candidate Name: ____________________________ &nbsp;&nbsp; Adm/Index No: ______________ &nbsp;&nbsp; Date: ____________</div><div>{clean_html_body}</div></body></html>"
-        dl1, dl2 = st.columns(2)
-        dl1.download_button("🖨️ Pakua Karatasi Yenye Rangi Tayari Ku-Print (.HTML)", data=printable_html.encode("utf-8"), file_name=f"{gen_subj}_ColoredExam.html", mime="text/html", use_container_width=True)
-        dl2.download_button("📄 Pakua Nakala ya Maandishi (.TXT)", data=exam_body.replace("[[DIAGRAM_HERE]]", f"[FIG. 1 DIAGRAM Q{q_num_disp}]").encode("utf-8"), file_name=f"{gen_subj}_Exam.txt", mime="text/plain", use_container_width=True)
 
 with p_col3:
     if st.button("🚪 Logout", use_container_width=True):
@@ -469,6 +452,24 @@ with tab1:
             <p style="margin:0; font-size:14px;"><b>Examiner:</b> {st.session_state.full_name} &nbsp;|&nbsp; <b>Class/Level:</b> {class_name} ({edu_level}) &nbsp;|&nbsp; <b>Board:</b> {st.session_state.get('active_board', exam_board)}</p>
         </div>
         """, unsafe_allow_html=True)
+        exam_body = st.session_state.generated_exam_txt
+        q_num_disp = st.session_state.get("diag_q_saved", 3)
+        if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
+            part_before, part_after = exam_body.split("[[DIAGRAM_HERE]]", 1)
+            st.markdown(part_before)
+            st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
+            st.markdown(part_after)
+        else:
+            if st.session_state.get("has_diag"):
+                st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
+            st.markdown(exam_body.replace("[[DIAGRAM_HERE]]", ""))
+
+        clean_html_body = exam_body.replace("[[DIAGRAM_HERE]]", f"[SEE FIG. 1 DIAGRAM FOR QUESTION {q_num_disp}]").replace("\n", "<br>")
+        printable_html = f"<html><head><meta charset='utf-8'><style>body{{font-family:Arial,sans-serif;padding:30px;color:#111827;line-height:1.6;}}.header{{background:{c_hex};color:white;padding:20px;border-radius:10px;text-align:center;border-bottom:5px solid #F59E0B;}}.meta{{border:1px solid #CBD5E1;padding:12px;margin:15px 0;background:#F8FAFC;font-weight:bold;}}</style></head><body><div class='header'><h1>{st.session_state.school_name.upper()}</h1><h2>{c_title.upper()}</h2><p>{gen_subj.upper()} — {p_t}</p></div><div class='meta'>Candidate Name: ____________________________ &nbsp;&nbsp; Adm/Index No: ______________ &nbsp;&nbsp; Date: ____________</div><div>{clean_html_body}</div></body></html>"
+        dl1, dl2 = st.columns(2)
+        dl1.download_button("🖨️ Pakua Karatasi Yenye Rangi Tayari Ku-Print (.HTML)", data=printable_html.encode("utf-8"), file_name=f"{gen_subj}_ColoredExam.html", mime="text/html", use_container_width=True)
+        dl2.download_button("📄 Pakua Nakala ya Maandishi (.TXT)", data=exam_body.replace("[[DIAGRAM_HERE]]", f"[FIG. 1 DIAGRAM Q{q_num_disp}]").encode("utf-8"), file_name=f"{gen_subj}_Exam.txt", mime="text/plain", use_container_width=True)
+        
 
         if "General" not in selected_stu_label:
             idx_s = stu_options.index(selected_stu_label) - 1
