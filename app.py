@@ -320,9 +320,9 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Student Exam & Print", "📸 2.
 
 with tab1:
     def get_exam_board_info(country_str, level_str):
-    if "University" in level_str:
-        return "UNIVERSITY SENATE EXAMINATION"
-    if "TVET" in level_str:
+        if "University" in level_str:
+            return "UNIVERSITY SENATE EXAMINATION"
+        if "TVET" in level_str:
         if "Kenya" in country_str:
             return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION"
         return "TECHNICAL & VOCATIONAL BOARD EXAMINATION"
