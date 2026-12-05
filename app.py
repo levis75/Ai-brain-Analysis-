@@ -8,14 +8,20 @@ st.set_page_config(page_title="AI Brain Analytics — Secure School Portal", pag
 
 st.markdown("""
 <style>
-.stApp { background: linear-gradient(135deg, #070B14 0%, #0F172A 55%, #1E1B4B 100%); color: #FFFFFF; }
-h1, h2, h3, label, p { color: #FFFFFF !important; }
+.stApp {
+    background: linear-gradient(rgba(7, 11, 20, 0.80), rgba(15, 23, 42, 0.88)),
+                url("https://unsplash.com");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #FFFFFF;
+}
+h1, h2, h3, label, p { color: #FFFFFF !important; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
 h1, h2 { color: #38BDF8 !important; }
 div.stButton > button { background: linear-gradient(90deg, #0284C7, #4F46E5); color: white; border: none; border-radius: 12px; font-weight: bold; }
-.teacher-card { background: rgba(30, 41, 59, 0.85); border: 1px solid #38BDF8; border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; }
+.teacher-card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); border: 1px solid #38BDF8; border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; }
 </style>
 """, unsafe_allow_html=True)
-
 client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
 # 1. HIFADHIDHATA YA WALIMU & MATOKEO BINAFSI (SQLITE)
