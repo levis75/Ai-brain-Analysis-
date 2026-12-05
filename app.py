@@ -186,7 +186,7 @@ if not st.session_state.logged_in:
             else:
                 st.error("❌ Taarifa si sahihi.")
     st.stop()
-    p_col1, p_col2, p_col3 = st.columns([1, 4, 1])
+    p_col1, p_col2, p_col3 = st.columns(3)
 with p_col1:
     if st.session_state.get("avatar_b64"):
         st.image(base64.b64decode(st.session_state.avatar_b64), width=80)
