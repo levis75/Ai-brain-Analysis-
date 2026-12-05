@@ -320,37 +320,9 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Student Exam & Print", "📸 2.
 
 with tab1:
     def get_exam_board_info(country_str, level_str):
-        if "University" in level_str:
-            return "UNIVERSITY SENATE EXAMINATION"
-        if "TVET" in level_str:
-           if "Kenya" in country_str:
-               return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION"
-        return "TECHNICAL & VOCATIONAL BOARD EXAMINATION"
-        if "Kenya" in country_str:
-        if "Primary" in level_str:
-            return "KNEC KPSEA — KENYA PRIMARY SCHOOL ASSESSMENT (CBC)"
-        if "Junior" in level_str:
-            return "KNEC KJSEA — KENYA JUNIOR SCHOOL ASSESSMENT (CBC)"
-        return "KNEC KCSE — KENYA CERTIFICATE OF SECONDARY EDUCATION"
-    if "Uganda" in country_str:
-        return "UNEB — UGANDA NATIONAL EXAMINATIONS BOARD"
-    if "Tanzania" in country_str:
-        return "NECTA — NATIONAL EXAMINATIONS COUNCIL OF TANZANIA"
-    if "Nigeria" in country_str:
-        return "WAEC / NECO — WEST AFRICAN EXAMINATIONS COUNCIL"
-    if "South Africa" in country_str:
-        return "DBE — NATIONAL SENIOR CERTIFICATE (NSC)"
-    if "UK" in country_str:
-        return "UK OFFICIAL EXAMINATION BOARD (GCSE / A-LEVEL)"
-    if "USA" in country_str:
-        return "USA STANDARDIZED & COMMON CORE / AP EXAMINATION"
-    if "China" in country_str:
-        return "CHINA NATIONAL STANDARD / GAOKAO EXAMINATION"
-    if "India" in country_str:
-        return "CBSE / ICSE — CENTRAL BOARD OF SECONDARY EDUCATION"
-    if "Canada" in country_str:
-        return "CANADIAN PROVINCIAL CURRICULUM EXAMINATION"
-    return "OFFICIAL SCHOOL EXAMINATION"
+    boards = {"Kenya": "KNEC (KCSE / KPSEA / KJSEA / TVET)", "Uganda": "UNEB (PLE / UCE / UACE)", "Tanzania": "NECTA (PSLE / CSEE / ACSEE)", "Nigeria": "WAEC / NECO", "South Africa": "DBE (NSC / CAPS)", "UK": "UK GCSE / A-LEVEL", "USA": "USA COMMON CORE / AP", "China": "CHINA GAOKAO STANDARD", "India": "CBSE / ICSE BOARD", "Canada": "CANADIAN PROVINCIAL BOARD"}
+    b = next((v for k, v in boards.items() if k in country_str), "OFFICIAL EXAMINATION BOARD")
+    return f"UNIVERSITY SENATE EXAM ({b})" if "University" in level_str else f"{b} — {level_str.upper()}"
 def draw_exam_diagram(board_title, subject_txt, topic_txt):
     img = Image.new("RGB", (820, 380), (255, 255, 255))
     d = ImageDraw.Draw(img)
