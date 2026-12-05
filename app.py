@@ -6,28 +6,28 @@ import io, base64, json, sqlite3, hashlib
 import base64
 _bg_svg = """<svg xmlns="http://w3.org" viewBox="0 0 800 1200">
 <rect width="800" height="1200" fill="#132238"/>
-<rect x="70" y="120" width="660" height="320" rx="20" fill="#0F5132" stroke="#D97706" stroke-width="14"/>
-<text x="135" y="240" fill="#FFFFFF" font-family="Arial" font-size="36" font-weight="bold">KENYAN SCHOOL ANALYTICS</text>
-<text x="175" y="310" fill="#A7F3D0" font-family="Arial" font-size="26">CBC  •  KCSE  •  EXCELLENCE</text>
-<circle cx="190" cy="540" r="55" fill="#92400E"/>
-<rect x="125" y="605" width="130" height="250" rx="28" fill="#0284C7"/>
-<line x1="255" y1="640" x2="380" y2="480" stroke="#92400E" stroke-width="20" stroke-linecap="round"/>
-<rect x="0" y="840" width="800" height="360" fill="#1E293B"/>
-<circle cx="460" cy="730" r="42" fill="#78350F"/><rect x="410" y="780" width="100" height="160" rx="18" fill="#F59E0B"/>
-<circle cx="640" cy="730" r="42" fill="#92400E"/><rect x="590" y="780" width="100" height="160" rx="18" fill="#10B981"/>
+<rect x="60" y="90" width="680" height="290" rx="20" fill="#0F5132" stroke="#F59E0B" stroke-width="14"/>
+<text x="125" y="210" fill="#FFFFFF" font-family="Arial" font-size="36" font-weight="bold">KENYAN SCHOOL ANALYTICS</text>
+<text x="165" y="280" fill="#A7F3D0" font-family="Arial" font-size="26">CBC  •  KCSE  •  EXCELLENCE</text>
+<circle cx="190" cy="510" r="55" fill="#92400E"/>
+<rect x="125" y="575" width="130" height="250" rx="28" fill="#0284C7"/>
+<line x1="255" y1="610" x2="380" y2="450" stroke="#92400E" stroke-width="20" stroke-linecap="round"/>
+<rect x="0" y="810" width="800" height="390" fill="#1E293B"/>
+<circle cx="460" cy="700" r="42" fill="#78350F"/><rect x="410" y="750" width="100" height="160" rx="18" fill="#F59E0B"/>
+<circle cx="640" cy="700" r="42" fill="#92400E"/><rect x="590" y="750" width="100" height="160" rx="18" fill="#10B981"/>
 </svg>"""
 _bg_b64 = base64.b64encode(_bg_svg.encode("utf-8")).decode("utf-8")
 
 st.markdown(f"""
 <style>
-[data-testid="stAppViewContainer"] {{
-    background-image: linear-gradient(rgba(7, 11, 20, 0.65), rgba(15, 23, 42, 0.75)),
-                      url("data:image/svg+xml;base64,{_bg_b64}");
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+.stApp, [data-testid="stAppViewContainer"] {{
+    background-image: linear-gradient(rgba(7, 11, 20, 0.58), rgba(15, 23, 42, 0.72)),
+                      url("data:image/svg+xml;base64,{_bg_b64}") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
 }}
-[data-testid="stHeader"] {{ background: rgba(0,0,0,0); }}
+[data-testid="stHeader"] {{ background: rgba(0,0,0,0) !important; }}
 h1, h2, h3, label, p {{ color: #FFFFFF !important; text-shadow: 0 2px 5px rgba(0,0,0,0.9); }}
 h1, h2 {{ color: #38BDF8 !important; }}
 div.stButton > button {{ background: linear-gradient(90deg, #0284C7, #4F46E5); color: white; border: none; border-radius: 12px; font-weight: bold; }}
