@@ -465,6 +465,9 @@ with tab1:
         exam_body = st.session_state.generated_exam_txt
         q_num_disp = st.session_state.get("diag_q_saved", 2)
         if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
+        if "generated_exam_txt" in st.session_state:
+        st.markdown(st.session_state.generated_exam_txt)
+        st.download_button("📄 Pakua Mtihani & Marking Scheme (.TXT)", data=st.session_state.generated_exam_txt.encode("utf-8"), file_name="Official_Exam.txt", mime="text/plain", use_container_width=True)
 with tab2:
     st.subheader("📸 Sahihisha Picha (Hadi 50) + Gundua Waliocopy (Levis vs James) au Kitabuni")
     sc1, sc2 = st.columns(2)
