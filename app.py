@@ -442,10 +442,6 @@ with tab2:
         prog = st.progress(0)
         for i, photo in enumerate(exam_photos[:50]):
             graded = grade_single_paper(img_to_b64(photo), i + 1, exam_subject, total_out_of, marking_scheme, country, edu_level)
-        
-    def get_exam_board_info(country_str, level_str):
-    if "University" in level_str:
-        return "UNIVERSITY SENATE EXAMINATION (Compulsory Q1 + Optional Section B)"
     if "TVET" in level_str:
         if "Kenya" in country_str:
             return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION (Section A: 40 Marks, Section B: 60 Marks)"
