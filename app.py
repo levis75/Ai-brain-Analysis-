@@ -323,10 +323,10 @@ with tab1:
         if "University" in level_str:
             return "UNIVERSITY SENATE EXAMINATION"
         if "TVET" in level_str:
-        if "Kenya" in country_str:
-            return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION"
+           if "Kenya" in country_str:
+               return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION"
         return "TECHNICAL & VOCATIONAL BOARD EXAMINATION"
-    if "Kenya" in country_str:
+        if "Kenya" in country_str:
         if "Primary" in level_str:
             return "KNEC KPSEA — KENYA PRIMARY SCHOOL ASSESSMENT (CBC)"
         if "Junior" in level_str:
