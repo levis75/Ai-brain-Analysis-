@@ -442,24 +442,6 @@ with tab2:
         prog = st.progress(0)
         for i, photo in enumerate(exam_photos[:50]):
             graded = grade_single_paper(img_to_b64(photo), i + 1, exam_subject, total_out_of, marking_scheme, country, edu_level)
-    if "TVET" in level_str:
-        if "Kenya" in country_str:
-            return "KNEC / CDACC TECHNICAL & VOCATIONAL EXAMINATION (Section A: 40 Marks, Section B: 60 Marks)"
-        return f"{country_str.split()[1].upper()} TECHNICAL & VOCATIONAL BOARD EXAMINATION"
-    if "Kenya" in country_str:
-        if "Primary" in level_str: return "KNEC KPSEA — KENYA PRIMARY SCHOOL EDUCATION ASSESSMENT (CBC)"
-        if "Junior" in level_str: return "KNEC KJSEA — KENYA JUNIOR SCHOOL EDUCATION ASSESSMENT (CBC)"
-        return "KNEC KCSE — KENYA CERTIFICATE OF SECONDARY EDUCATION"
-    if "Uganda" in country_str: return "UNEB — UGANDA NATIONAL EXAMINATIONS BOARD (PLE / UCE / UACE)"
-    if "Tanzania" in country_str: return "NECTA — NATIONAL EXAMINATIONS COUNCIL OF TANZANIA (PSLE / CSEE / ACSEE)"
-    if "Nigeria" in country_str: return "WAEC / NECO — WEST AFRICAN EXAMINATIONS COUNCIL"
-    if "South Africa" in country_str: return "DBE — NATIONAL SENIOR CERTIFICATE (NSC / CAPS)"
-    if "UK" in country_str: return "UK OFFICIAL EXAMINATION BOARD (GCSE / A-LEVEL / PEARSON)"
-    if "USA" in country_str: return "USA STANDARDIZED & COMMON CORE / AP EXAMINATION"
-    if "China" in country_str: return "CHINA NATIONAL STANDARD / GAOKAO PREPARATORY EXAMINATION"
-    if "India" in country_str: return "CBSE / ICSE — CENTRAL BOARD OF SECONDARY EDUCATION"
-    if "Canada" in country_str: return "CANADIAN PROVINCIAL CURRICULUM EXAMINATION"
-    return "OFFICIAL SCHOOL EXAMINATION"
 
 def draw_exam_diagram(board_title, subject_txt, topic_txt):
     img = Image.new("RGB", (820, 380), (255, 255, 255))
