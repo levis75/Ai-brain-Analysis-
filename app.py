@@ -12,8 +12,8 @@ def get_bg_css():
             b64_bg = base64.b64encode(f.read()).decode("utf-8")
         return f"""
         [data-testid="stAppViewContainer"], .stApp {{
-            background-image: linear-gradient(rgba(7, 11, 20, 0.72), rgba(11, 17, 32, 0.82)),
-                              url("data:image/jpeg;base64,{b64_bg}") !important;
+            background-image: linear-gradient(rgba(7, 11, 20, 0.28), rgba(11, 17, 32, 0.35)),
+                              url("data:image/png;base64,{b64_bg}") !important;
             background-size: cover !important;
             background-position: center !important;
             background-attachment: fixed !important;
@@ -24,20 +24,6 @@ def get_bg_css():
         background: radial-gradient(circle at top right, #1E1B4B 0%, #0B1120 45%, #050811 100%) !important;
     }
     """
-
-st.markdown(f"""
-<style>
-{get_bg_css()}
-[data-testid="stHeader"] {{ background: rgba(0,0,0,0) !important; }}
-[data-testid="stMainBlockContainer"] {{
-    background: rgba(15, 23, 42, 0.70);
-    backdrop-filter: blur(10px);
-    border-radius: 20px;
-    padding: 1.8rem;
-    margin-top: 1rem;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-}}
 h1, h2, h3, label, p {{ color: #F8FAFC !important; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }}
 h1, h2 {{
     background: linear-gradient(90deg, #38BDF8, #818CF8, #FBBF24);
