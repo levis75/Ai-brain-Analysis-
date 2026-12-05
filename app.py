@@ -612,17 +612,9 @@ with tab5:
 
     st.markdown("---")
     if all_stus:
-            if all_stus:
-        st.write(f"**Orodha ya Wanafunzi & Index Numbers Zao ({len(all_stus)}):**")
+        st.write(f"Orodha ya Wanafunzi ({len(all_stus)}):")
         for sid, sadm, sname, slvl, sphoto in all_stus:
-            c_img, c_txt = st.columns([1, 5])
-            with c_img:
-                if sphoto:
-                    st.image(base64.b64decode(sphoto), width=60)
-                else:
-                    st.write("👤")
-            with c_txt:
-                st.write(f"**{sname}** | Index No: **`{sadm}`** | Ngazi: {slvl}")
+            st.write(f"**{sname}** | Index No: `{sadm}` | Ngazi: {slvl}")
 
     st.markdown("---")
     st.subheader("👨‍🏫 Badilisha Picha Yako ya Mwalimu")
