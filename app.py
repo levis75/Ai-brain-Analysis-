@@ -1,10 +1,10 @@
 import streamlit as st
 from groq import Groq
 import pandas as pd
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import io, base64, json, sqlite3, hashlib
 
-st.set_page_config(page_title="AI Brain Analytics — Anti-Cheating & Student Profiles", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="AI Brain Analytics — Complete School & Exam Suite", page_icon="🎓", layout="wide")
 
 st.markdown("""
 <style>
@@ -17,20 +17,20 @@ div.stButton > button { background: linear-gradient(90deg, #0284C7, #4F46E5); co
 """, unsafe_allow_html=True)
 
 def make_school_banner():
-    img = Image.new("RGB", (900, 210), (15, 23, 42))
+    img = Image.new("RGB", (900, 200), (15, 23, 42))
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, 900, 155], fill=(20, 35, 65))
-    d.rectangle([0, 155, 900, 210], fill=(30, 41, 59))
-    d.rectangle([230, 14, 670, 140], fill=(15, 81, 50), outline=(245, 158, 11), width=6)
-    d.text((275, 44), "AI BRAIN EXAM & ANTI-CHEATING SUITE", fill=(255, 255, 255))
-    d.text((265, 84), "PROFILES • AUTO-MARK • COPY DETECTOR • REMEDIAL", fill=(167, 243, 208))
-    d.ellipse([95, 52, 145, 102], fill=(146, 64, 14))
-    d.rounded_rectangle([80, 106, 160, 202], radius=18, fill=(2, 132, 199))
-    d.line([170, 126, 225, 78], fill=(146, 64, 14), width=10)
+    d.rectangle([0, 0, 900, 150], fill=(20, 35, 65))
+    d.rectangle([0, 150, 900, 200], fill=(30, 41, 59))
+    d.rectangle([220, 14, 680, 135], fill=(15, 81, 50), outline=(245, 158, 11), width=6)
+    d.text((260, 42), "AI BRAIN SCHOOL ANALYTICS & EXAM SUITE", fill=(255, 255, 255))
+    d.text((255, 80), "EXAMS • AUTO-MARK • REPORT CARDS • PARENT SMS", fill=(167, 243, 208))
+    d.ellipse([90, 50, 140, 100], fill=(146, 64, 14))
+    d.rounded_rectangle([75, 104, 155, 194], radius=18, fill=(2, 132, 199))
+    d.line([165, 124, 215, 76], fill=(146, 64, 14), width=10)
     for idx, col in enumerate([(245, 158, 11), (16, 185, 129), (236, 72, 153)]):
-        x = 700 + idx * 60
-        d.ellipse([x, 82, x + 36, 118], fill=(120, 53, 15))
-        d.rounded_rectangle([x - 4, 122, x + 40, 202], radius=14, fill=col)
+        x = 705 + idx * 60
+        d.ellipse([x, 80, x + 36, 116], fill=(120, 53, 15))
+        d.rounded_rectangle([x - 4, 120, x + 40, 194], radius=14, fill=col)
     return img
 
 st.image(make_school_banner(), use_container_width=True)
@@ -46,7 +46,7 @@ def process_avatar(uploaded_file):
     return base64.b64encode(buf.getvalue()).decode("utf-8")
 
 def init_db():
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("CREATE TABLE IF NOT EXISTS teachers (login_id TEXT PRIMARY KEY, full_name TEXT, school_name TEXT, department TEXT, password_hash TEXT, pin_hash TEXT, avatar_b64 TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, teacher_id TEXT, adm_no TEXT, student_name TEXT, student_level TEXT, photo_b64 TEXT)")
@@ -58,7 +58,7 @@ def hash_val(val):
     return hashlib.sha256(val.strip().encode("utf-8")).hexdigest()
 
 def register_teacher(lid, fname, sname, dept, pw, pin, av_b64):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     try:
         c.execute("INSERT INTO teachers VALUES (?, ?, ?, ?, ?, ?, ?)", (lid.lower().strip(), fname.strip(), sname.strip(), dept.strip(), hash_val(pw), hash_val(pin), av_b64))
@@ -70,7 +70,7 @@ def register_teacher(lid, fname, sname, dept, pw, pin, av_b64):
         return False
 
 def login_teacher(lid, pw):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("SELECT full_name, school_name, department, avatar_b64 FROM teachers WHERE login_id=? AND password_hash=?", (lid.lower().strip(), hash_val(pw)))
     row = c.fetchone()
@@ -78,14 +78,14 @@ def login_teacher(lid, pw):
     return row
 
 def update_teacher_avatar(lid, av_b64):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("UPDATE teachers SET avatar_b64=? WHERE login_id=?", (av_b64, lid))
     conn.commit()
     conn.close()
 
 def reset_teacher_password(lid, pin, new_pw):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("SELECT login_id FROM teachers WHERE login_id=? AND pin_hash=?", (lid.lower().strip(), hash_val(pin)))
     if c.fetchone():
@@ -97,14 +97,14 @@ def reset_teacher_password(lid, pin, new_pw):
     return False
 
 def add_student_profile(tid, adm, sname, slevel, sb64):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("INSERT INTO students (teacher_id, adm_no, student_name, student_level, photo_b64) VALUES (?, ?, ?, ?, ?)", (tid, adm.strip(), sname.strip(), slevel.strip(), sb64))
     conn.commit()
     conn.close()
 
 def get_students(tid):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("SELECT id, adm_no, student_name, student_level, photo_b64 FROM students WHERE teacher_id=? ORDER BY student_name ASC", (tid,))
     rows = c.fetchall()
@@ -112,14 +112,14 @@ def get_students(tid):
     return rows
 
 def save_exam_record(lid, title, df):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("INSERT INTO saved_exams (login_id, exam_title, results_json) VALUES (?, ?, ?)", (lid, title, df.to_json(orient="records")))
     conn.commit()
     conn.close()
 
 def get_teacher_exams(lid):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("SELECT id, exam_title, results_json FROM saved_exams WHERE login_id=? ORDER BY id DESC", (lid,))
     rows = c.fetchall()
@@ -127,7 +127,7 @@ def get_teacher_exams(lid):
     return rows
 
 def delete_teacher_exam(exam_id, lid):
-    conn = sqlite3.connect("school_analytics_v5.db")
+    conn = sqlite3.connect("school_analytics_enterprise.db")
     c = conn.cursor()
     c.execute("DELETE FROM saved_exams WHERE id=? AND login_id=?", (exam_id, lid))
     conn.commit()
@@ -139,7 +139,7 @@ if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
 if not st.session_state.logged_in:
-    st.title("🔐 AI Brain Analytics — Educator & Anti-Cheating Portal")
+    st.title("🔐 AI Brain Analytics — Educator & Principal Portal")
     st.caption("Ingia na Email au Namba Yako ya Simu • Kila Mwalimu Ana Akaunti Yake na Wanafunzi Wake")
     t_login, t_reg, t_forgot = st.tabs(["🔑 Ingia (Login)", "📝 Jisajili Mpya (Sign Up)", "🔄 Forgot Password"])
 
@@ -161,9 +161,9 @@ if not st.session_state.logged_in:
 
     with t_reg:
         r_name = st.text_input("👨‍🏫 Jina Kamili (Hata kama linafanana na wengine):", placeholder="Mfano: Tr. Levis Wafula")
-        r_school = st.text_input("🏫 Jina la Shule / Chuo:", placeholder="Mfano: Kisumu Boys High School")
-        r_dept = st.text_input("📘 Idara / Masomo:", placeholder="Mfano: Mathematics & ICT")
-        r_id = st.text_input("📧 Email au Namba ya Simu:", placeholder="Mfano: levis.kisumu@gmail.com")
+        r_school = st.text_input("🏫 Jina la Shule / Chuo:", placeholder="Mfano: Karen Technical Training Institute")
+        r_dept = st.text_input("📘 Idara / Masomo:", placeholder="Mfano: ICT & Mathematics")
+        r_id = st.text_input("📧 Email au Namba ya Simu:", placeholder="Mfano: levis.ktti@gmail.com")
         r_pass = st.text_input("🔒 Weka Password:", type="password")
         r_pin = st.text_input("🛡️ Weka 4-Digit Recovery PIN:", max_chars=6, placeholder="Mfano: 2026")
         r_photo = st.file_uploader("📸 Optional: Picha Yako ya Wasifu:", type=["jpg", "jpeg", "png"])
@@ -186,7 +186,7 @@ if not st.session_state.logged_in:
             else:
                 st.error("❌ Taarifa si sahihi.")
     st.stop()
-p_col1, p_col2, p_col3 = st.columns([1, 4, 1])
+    p_col1, p_col2, p_col3 = st.columns([1, 4, 1])
 with p_col1:
     if st.session_state.get("avatar_b64"):
         st.image(base64.b64decode(st.session_state.avatar_b64), width=80)
@@ -196,7 +196,7 @@ with p_col2:
     st.markdown(f"""
     <div class="teacher-card">
         <h3 style="margin:0;">🏫 {st.session_state.school_name}</h3>
-        <p style="margin:4px 0 0 0; color:#93C5FD !important;">👤 <b>{st.session_state.full_name}</b> • 📘 {st.session_state.department} • 🛡️ Anti-Cheating Active</p>
+        <p style="margin:4px 0 0 0; color:#93C5FD !important;">👤 <b>{st.session_state.full_name}</b> • 📘 {st.session_state.department} • 🛡️ Enterprise School Analytics</p>
     </div>
     """, unsafe_allow_html=True)
 with p_col3:
@@ -204,50 +204,103 @@ with p_col3:
         st.session_state.logged_in = False
         st.rerun()
 
+def get_exam_board_info(country_str, level_str):
+    boards = {"Kenya": "KNEC (KCSE / KPSEA / KJSEA / TVET)", "Uganda": "UNEB (PLE / UCE / UACE)", "Tanzania": "NECTA (PSLE / CSEE / ACSEE)", "Nigeria": "WAEC / NECO", "South Africa": "DBE (NSC / CAPS)", "UK": "UK GCSE / A-LEVEL", "USA": "USA COMMON CORE / AP", "China": "CHINA GAOKAO STANDARD", "India": "CBSE / ICSE BOARD", "Canada": "CANADIAN PROVINCIAL BOARD"}
+    b = next((v for k, v in boards.items() if k in country_str), "OFFICIAL EXAMINATION BOARD")
+    return f"UNIVERSITY SENATE EXAM ({b})" if "University" in level_str else f"{b} — {level_str.upper()}"
+
 def get_curriculum_grade(score, country, level):
     if "University" in level or "TVET" in level:
-        if score >= 70: return "A (First Class)"
-        elif score >= 60: return "B (Second Upper)"
-        elif score >= 50: return "C (Second Lower)"
-        elif score >= 40: return "D (Pass)"
-        else: return "E/F (Fail)"
+        return "A (First Class)" if score >= 70 else "B (Second Upper)" if score >= 60 else "C (Second Lower)" if score >= 50 else "D (Pass)" if score >= 40 else "E/F (Fail)"
+    if "Kenya" in country and ("Primary" in level or "Junior" in level):
+        return "EE (Exceeding)" if score >= 80 else "ME (Meeting)" if score >= 60 else "AE (Approaching)" if score >= 40 else "BE (Below)"
     if "Kenya" in country:
-        if "Primary" in level or "Junior" in level:
-            if score >= 80: return "EE (Exceeding)"
-            elif score >= 60: return "ME (Meeting)"
-            elif score >= 40: return "AE (Approaching)"
-            else: return "BE (Below)"
-        else:
-            if score >= 80: return "A"
-            elif score >= 75: return "A-"
-            elif score >= 70: return "B+"
-            elif score >= 65: return "B"
-            elif score >= 60: return "B-"
-            elif score >= 55: return "C+"
-            elif score >= 50: return "C"
-            elif score >= 45: return "C-"
-            elif score >= 40: return "D+"
-            elif score >= 35: return "D"
-            elif score >= 30: return "D-"
-            else: return "E"
-    elif "Uganda" in country:
+        return "A" if score >= 80 else "A-" if score >= 75 else "B+" if score >= 70 else "B" if score >= 65 else "B-" if score >= 60 else "C+" if score >= 55 else "C" if score >= 50 else "C-" if score >= 45 else "D+" if score >= 40 else "D" if score >= 35 else "D-" if score >= 30 else "E"
+    if "Uganda" in country:
         return "D1" if score >= 80 else "D2" if score >= 75 else "C3-C6" if score >= 55 else "P7-P8" if score >= 45 else "F9"
-    elif "Tanzania" in country:
+    if "Tanzania" in country:
         return "A" if score >= 75 else "B" if score >= 65 else "C" if score >= 45 else "D" if score >= 30 else "F"
-    elif "Nigeria" in country:
+    if "Nigeria" in country:
         return "A1" if score >= 75 else "B2-B3" if score >= 65 else "C4-C6" if score >= 50 else "D7-E8" if score >= 40 else "F9"
-    elif "South Africa" in country:
+    if "South Africa" in country:
         return "Level 7" if score >= 80 else "Level 6" if score >= 70 else "Level 5" if score >= 60 else "Level 4" if score >= 50 else "Level 1-3"
-    elif "UK" in country:
+    if "UK" in country:
         return "Grade 9 / A*" if score >= 90 else "Grade 8 / A" if score >= 80 else "Grade 7 / A" if score >= 70 else "Grade 6 / B" if score >= 60 else "Grade 4-5 / C" if score >= 40 else "U"
-    elif "China" in country:
+    if "China" in country:
         return "优秀 (90+)" if score >= 90 else "良好 (80-89)" if score >= 80 else "中等 (70-79)" if score >= 70 else "及格 (60-69)" if score >= 60 else "不及格 (<60)"
-    elif "India" in country:
+    if "India" in country:
         return "A1" if score >= 91 else "A2" if score >= 81 else "B1" if score >= 71 else "B2" if score >= 61 else "C1-D" if score >= 33 else "E"
-    elif "Canada" in country:
+    if "Canada" in country:
         return "Level 4 (A)" if score >= 80 else "Level 3 (B)" if score >= 70 else "Level 2 (C)" if score >= 60 else "Level 1 (D)" if score >= 50 else "R (<50%)"
+    return "A (4.0)" if score >= 90 else "B (3.0)" if score >= 80 else "C (2.0)" if score >= 70 else "D (1.0)" if score >= 60 else "F"
+
+def draw_exam_diagram(board_title, subject_txt, topic_txt):
+    img = Image.new("RGB", (900, 440), (248, 250, 252))
+    d = ImageDraw.Draw(img)
+    try:
+        font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
+        font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 16)
+    except Exception:
+        font_lg = ImageFont.load_default()
+        font_md = ImageFont.load_default()
+
+    d.rectangle([12, 12, 888, 428], outline=(15, 23, 42), width=4)
+    d.rectangle([12, 12, 888, 56], fill=(15, 23, 42))
+    d.text((28, 22), f"{board_title[:42]} — {subject_txt.upper()}", fill=(255, 255, 255), font=font_md)
+
+    subj_low = (subject_txt + " " + topic_txt).lower()
+    if any(k in subj_low for k in ["ict", "comp", "hard", "soft", "net", "tech", "syst"]):
+        d.rounded_rectangle([210, 85, 490, 265], radius=14, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
+        d.rectangle([228, 102, 472, 245], fill=(56, 189, 248))
+        d.rectangle([325, 265, 375, 305], fill=(71, 85, 105))
+        d.rounded_rectangle([280, 302, 420, 318], radius=6, fill=(30, 41, 59))
+        d.rounded_rectangle([535, 85, 675, 335], radius=12, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
+        d.rectangle([555, 108, 655, 132], fill=(148, 163, 184))
+        d.rectangle([555, 145, 655, 168], fill=(148, 163, 184))
+        d.ellipse([592, 265, 618, 291], fill=(34, 197, 94), outline=(255, 255, 255), width=2)
+        d.rounded_rectangle([210, 330, 490, 375], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
+        for kx in range(225, 470, 26):
+            d.rectangle([kx, 340, kx + 18, 350], fill=(226, 232, 240))
+            d.rectangle([kx, 355, kx + 18, 365], fill=(226, 232, 240))
+        d.line([(125, 165), (210, 165)], fill=(220, 38, 38), width=4)
+        d.ellipse([78, 142, 124, 188], fill=(220, 38, 38))
+        d.text((92, 152), "X", fill=(255, 255, 255), font=font_lg)
+        d.line([(765, 195), (675, 195)], fill=(220, 38, 38), width=4)
+        d.ellipse([766, 172, 812, 218], fill=(220, 38, 38))
+        d.text((781, 182), "Y", fill=(255, 255, 255), font=font_lg)
+        d.line([(125, 352), (210, 352)], fill=(220, 38, 38), width=4)
+        d.ellipse([78, 329, 124, 375], fill=(220, 38, 38))
+        d.text((93, 339), "Z", fill=(255, 255, 255), font=font_lg)
+    elif any(k in subj_low for k in ["bio", "cell", "plant", "heart", "digest", "resp", "eye", "tooth"]):
+        d.ellipse([260, 85, 620, 345], outline=(22, 101, 52), width=7, fill=(220, 252, 231))
+        d.ellipse([282, 105, 598, 325], outline=(21, 128, 61), width=3)
+        d.ellipse([400, 175, 485, 250], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
+        d.ellipse([320, 150, 380, 195], fill=(234, 179, 8), outline=(161, 98, 7), width=2)
+        d.ellipse([505, 240, 560, 280], fill=(37, 99, 235), outline=(30, 64, 175), width=2)
+        d.line([(155, 145), (305, 155)], fill=(220, 38, 38), width=4)
+        d.ellipse([108, 122, 154, 168], fill=(220, 38, 38))
+        d.text((123, 132), "X", fill=(255, 255, 255), font=font_lg)
+        d.line([(725, 212), (485, 212)], fill=(220, 38, 38), width=4)
+        d.ellipse([726, 189, 772, 235], fill=(220, 38, 38))
+        d.text((741, 199), "Y", fill=(255, 255, 255), font=font_lg)
+        d.line([(725, 285), (555, 265)], fill=(220, 38, 38), width=4)
+        d.ellipse([726, 262, 772, 308], fill=(220, 38, 38))
+        d.text((741, 272), "Z", fill=(255, 255, 255), font=font_lg)
     else:
-        return "A (4.0)" if score >= 90 else "B (3.0)" if score >= 80 else "C (2.0)" if score >= 70 else "D (1.0)" if score >= 60 else "F"
+        d.polygon([(450, 85), (270, 335), (630, 335)], outline=(30, 58, 138), fill=(219, 234, 254), width=5)
+        d.line([(450, 85), (450, 335)], fill=(220, 38, 38), width=4)
+        d.ellipse([160, 160, 206, 206], fill=(220, 38, 38))
+        d.text((175, 170), "X", fill=(255, 255, 255), font=font_lg)
+        d.line([(206, 183), (365, 195)], fill=(220, 38, 38), width=4)
+        d.ellipse([690, 190, 736, 236], fill=(220, 38, 38))
+        d.text((705, 200), "Y", fill=(255, 255, 255), font=font_lg)
+        d.line([(690, 213), (450, 213)], fill=(220, 38, 38), width=4)
+        d.ellipse([690, 290, 736, 336], fill=(220, 38, 38))
+        d.text((705, 300), "Z", fill=(255, 255, 255), font=font_lg)
+        d.line([(690, 313), (610, 313)], fill=(220, 38, 38), width=4)
+
+    d.text((28, 395), "Study the labeled diagram above carefully and answer the sub-questions.", fill=(30, 41, 59), font=font_md)
+    return img
 
 def img_to_b64(uploaded_file):
     img = Image.open(uploaded_file).convert("RGB")
@@ -256,29 +309,30 @@ def img_to_b64(uploaded_file):
     img.save(buf, format="JPEG", quality=85)
     return base64.b64encode(buf.getvalue()).decode("utf-8")
 
+def parse_json_clean(raw_str):
+    txt = raw_str.strip()
+    if "```json" in txt:
+        txt = txt.split("```json", 1)[1].split("```", 1)[0].strip()
+    elif "```" in txt:
+        txt = txt.split("```", 1)[1].split("```", 1)[0].strip()
+    return json.loads(txt)
+
 def grade_single_paper(b64_img, idx_num, subject_s, max_marks, scheme_txt, country, level):
     prompt = f"""
     You are an expert examiner for {st.session_state.school_name} ({country}) marking a {level} exam paper for {subject_s} (Out of {max_marks} marks).
     Answer Key: {scheme_txt if scheme_txt else f"Use standard {country} {level} curriculum answers."}
-    1. Read the student's name (if unreadable, use "Student {idx_num}").
-    2. Mark every question, calculate raw score out of {max_marks} and percentage (0-100).
-    3. Extract a short summary of their exact written answers so we can detect copying between classmates.
-    4. Check if the wording looks copied word-for-word from a textbook or AI/internet ("Yes - Textbook/AI style" or "Original student work").
-    5. Identify their exact weak topic and write a 2-sentence Report Card remark.
+    Read the student's name (if unreadable, use "Student {idx_num}"), mark every question, calculate raw score out of {max_marks} and percentage (0-100), extract written answers summary, check if copied word-for-word from textbook ("Textbook/AI Copy" or "Original"), identify weak topic, and write a 2-sentence remark.
     Return ONLY valid JSON:
-    {{"student_name": "Name", "raw_score": 35, "max_marks": {max_marks}, "percentage": 70, "answers_fingerprint": "Q1=45, Q2=photosynthesis is...", "textbook_copy_flag": "Original student work", "weakness_detected": "Struggles with...", "report_remark": "Good effort..."}}
+    {{"student_name": "Name", "raw_score": 35, "max_marks": {max_marks}, "percentage": 70, "answers_fingerprint": "Q1=45...", "textbook_copy_flag": "Original", "weakness_detected": "Struggles with...", "report_remark": "Good effort..."}}
     """
     for m_id in ["meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b", "meta-llama/llama-4-maverick-17b-128e-instruct"]:
         try:
             res = client.chat.completions.create(
                 model=m_id,
-                messages=[{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_img}"}}]}],
+                                messages=[{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_img}"}}]}],
                 temperature=0.2, max_tokens=900
             )
-            raw = res.choices[0].message.content.strip()
-            if "```json" in raw: raw = raw.split("```json")[1].split("```").strip()
-            elif "```" in raw: raw = raw.split("```").split("```")[0].strip()
-            return json.loads(raw)
+            return parse_json_clean(res.choices[0].message.content)
         except Exception:
             continue
     return {"student_name": f"Student {idx_num}", "raw_score": 0, "max_marks": max_marks, "percentage": 0, "answers_fingerprint": "", "textbook_copy_flag": "Unknown", "weakness_detected": "Unclear image", "report_remark": "Re-upload clearer photo."}
@@ -286,23 +340,13 @@ def grade_single_paper(b64_img, idx_num, subject_s, max_marks, scheme_txt, count
 def detect_peer_copying(results_list):
     if len(results_list) < 2:
         return results_list
-    roster_txt = "\n".join([f"- {r['Student Name']} (Score: {r['Percentage (%)']}%): {r['_fp']}" for r in results_list])
-    check_prompt = f"""
-    Compare these students' exam answers from the same class to detect cheating/copying from each other:
-    {roster_txt}
-    For each student, state either "Clean (Original)" or "⚠️ COPIED WITH [Classmate Name] (High similarity)".
-    Return ONLY valid JSON mapping exact Student Name to status string:
-    {{"Student A": "Clean (Original)", "Student B": "⚠️ COPIED WITH Student C"}}
-    """
+    roster_txt = "\n".join([f"- {r['Student Name']} ({r['Percentage (%)']}%): {r['_fp']}" for r in results_list])
+    check_prompt = f"Compare these students' exam answers to detect copying from each other:\n{roster_txt}\nReturn ONLY valid JSON mapping Student Name to 'Clean (Original)' or '⚠️ COPIED WITH [Name]':\n{{\"Student A\": \"Clean (Original)\"}}"
     try:
         cr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": check_prompt}], temperature=0.1, max_tokens=800)
-        raw = cr.choices[0].message.content.strip()
-        if "```json" in raw: raw = raw.split("```json")[1].split("```").strip()
-        elif "```" in raw: raw = raw.split("```").split("```")[0].strip()
-        flags = json.loads(raw)
+        flags = parse_json_clean(cr.choices[0].message.content)
         for r in results_list:
-            peer_flag = flags.get(r["Student Name"], "Clean (Original)")
-            r["Anti-Cheating Status"] = f"{peer_flag} | {r['_tb']}"
+            r["Anti-Cheating Status"] = f"{flags.get(r['Student Name'], 'Clean (Original)')} | {r['_tb']}"
     except Exception:
         for r in results_list:
             r["Anti-Cheating Status"] = r["_tb"]
@@ -314,52 +358,30 @@ with c1:
 with c2:
     edu_level = st.selectbox("🎓 Ngazi ya Elimu:", ["1. Primary School", "2. Junior Secondary", "3. High School", "4. TVET / College", "5. University"])
 with c3:
-    class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 3 East / Grade 8")
+    class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 4 / TVET Year 1")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Student Exam & Print", "📸 2. Auto-Mark & Copy Check", "🧠 3. Weakness & Remedial", "🗂️ 4. Matokeo Yangu", "👨‍🎓 5. Student Profiles & Photo"])
-
-with tab1:
-    def get_exam_board_info(country_str, level_str):
-        boards = {"Kenya": "KNEC (KCSE / KPSEA / KJSEA / TVET)", "Uganda": "UNEB (PLE / UCE / UACE)", "Tanzania": "NECTA (PSLE / CSEE / ACSEE)", "Nigeria": "WAEC / NECO", "South Africa": "DBE (NSC / CAPS)", "UK": "UK GCSE / A-LEVEL", "USA": "USA COMMON CORE / AP", "China": "CHINA GAOKAO STANDARD", "India": "CBSE / ICSE BOARD", "Canada": "CANADIAN PROVINCIAL BOARD"}
-        b = next((v for k, v in boards.items() if k in country_str), "OFFICIAL EXAMINATION BOARD")
-        return f"UNIVERSITY SENATE EXAM ({b})" if "University" in level_str else f"{b} — {level_str.upper()}"
-def draw_exam_diagram(board_title, subject_txt, topic_txt):
-    img = Image.new("RGB", (820, 380), (255, 255, 255))
-    d = ImageDraw.Draw(img)
-    d.rectangle([10, 10, 810, 370], outline=(15, 23, 42), width=3)
-    d.text((25, 20), f"{board_title[:48]} — {subject_txt.upper()}", fill=(15, 23, 42))
-
-    subj_low = (subject_txt + " " + topic_txt).lower()
-    if any(k in subj_low for k in ["bio", "cell", "plant", "heart", "digest", "resp", "eye", "tooth", "anat", "med", "nurs"]):
-        d.ellipse([230, 85, 570, 315], outline=(22, 101, 52), width=6, fill=(220, 252, 231))
-        d.ellipse([250, 105, 550, 295], outline=(21, 128, 61), width=3)
-        d.ellipse([365, 165, 445, 235], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
-        d.ellipse([290, 145, 345, 185], fill=(234, 179, 8), outline=(161, 98, 7), width=2)
-        d.ellipse([465, 225, 515, 260], fill=(37, 99, 235), outline=(30, 64, 175), width=2)
-    elif any(k in subj_low for k in ["phys", "circuit", "electr", "light", "wave", "force", "eng", "mech", "ict", "comp", "net"]):
-        d.rectangle([250, 100, 550, 290], outline=(15, 23, 42), width=4)
-        d.line([250, 185, 250, 205], fill=(255, 255, 255), width=8)
-        d.line([225, 185, 275, 185], fill=(220, 38, 38), width=5)
-        d.line([238, 205, 262, 205], fill=(15, 23, 42), width=5)
-        d.ellipse([375, 75, 425, 125], fill=(254, 240, 138), outline=(15, 23, 42), width=3)
-        d.rectangle([365, 275, 435, 305], fill=(186, 230, 253), outline=(15, 23, 42), width=3)
-    else:
-        d.polygon([(400, 80), (240, 300), (560, 300)], outline=(30, 58, 138), fill=(219, 234, 254), width=4)
-        d.line([(400, 80), (400, 300)], fill=(220, 38, 38), width=3)
-
-    d.line([(150, 130), (275, 140)], fill=(220, 38, 38), width=3)
-    d.text((120, 120), "X", fill=(220, 38, 38))
-    d.line([(650, 195), (435, 195)], fill=(220, 38, 38), width=3)
-    d.text((662, 185), "Y", fill=(220, 38, 38))
-    d.line([(650, 265), (505, 250)], fill=(220, 38, 38), width=3)
-    d.text((662, 255), "Z", fill=(220, 38, 38))
-    d.text((25, 342), "Examine the diagram above carefully and answer Question 1.", fill=(71, 85, 105))
-    return img
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Exam & Practicals", "📸 2. Auto-Mark & Copy Check", "📊 3. Principal Analytics, Report Card & SMS", "🗂️ 4. Matokeo Yangu", "👨‍🎓 5. Student Profiles"])
 
 with tab1:
-    st.subheader("📝 Tengeneza & Print Mtihani Rasmi (KNEC, KCSE, CBC, TVET, University, UNEB, WAEC, CBSE...)")
-    auto_board = get_exam_board_info(country, edu_level)
-    exam_board = st.text_input("🏛️ Baraza / Aina ya Mtihani:", value=auto_board)
+    st.subheader("📝 Official Colored Exam & Practical Generator (KNEC, KCSE, Paper 1, 2 & 3)")
+    ex_c1, ex_c2 = st.columns(2)
+    with ex_c1:
+        custom_exam_name = st.text_input("🏆 Jina la Mtihani Unalopenda:", value="END OF TERM JOINT EVALUATION EXAMINATION")
+    with ex_c2:
+        paper_type = st.selectbox("📄 Chagua Karatasi (Paper 1, 2 au 3):", [
+            "Paper 1 — Theory / Functional Skills (80 Marks)",
+            "Paper 2 — Theory / Comprehension, Grammar & Essays (80 Marks)",
+            "Paper 3 — SCIENCE / TECHNICAL PRACTICAL EXAM (Lab Specimens & Observation Table • 40 Marks)",
+            "Paper 3 — ENGLISH 101/3 (Imaginative Composition & KCSE Set Books: The Samaritan, Silent Song, Parliament of Owls • 60 Marks)",
+            "Paper 3 — KISWAHILI 102/3 FASIHI (Nguu za Jadi, Bembea ya Maisha, Mapambazuko ya Machweo, Ushairi • 80 Marks)"
+        ])
+
+    ex_c3, ex_c4 = st.columns(2)
+    with ex_c3:
+        exam_board = st.text_input("🏛️ Baraza / Mfumo:", value=get_exam_board_info(country, edu_level))
+    with ex_c4:
+        theme_color = st.selectbox("🎨 Rangi ya Karatasi:", ["#1E3A8A (Royal Navy Blue)", "#065F46 (Emerald Forest Green)", "#881337 (Academic Maroon Red)", "#111827 (Classic KNEC Black)"])
+    hex_col = theme_color.split()[0]
 
     students_db = get_students(st.session_state.login_id)
     stu_options = ["General Class Exam (Bila Mwanafunzi Maalum)"] + [f"{s[2]} (Adm: {s[1]} | {s[3]})" for s in students_db]
@@ -367,49 +389,69 @@ with tab1:
 
     g1, g2, g3 = st.columns(3)
     with g1:
-        gen_subj = st.text_input("📘 Somo / Course Unit:", value="Biology / ICT / Engineering", key="g_sub")
+        gen_subj = st.text_input("📘 Somo / Course Unit:", value="Biology / ICT", key="g_sub")
     with g2:
-        gen_topic = st.text_input("🎯 Mada (Topic / Module):", value="Cell Structure / Computer Hardware", key="g_top")
+        gen_topic = st.text_input("🎯 Mada (Topic / Practical Focus):", value="Cell Structure / Computer Hardware", key="g_top")
     with g3:
-        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 5, 20, 8)
+        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 3, 20, 6 if "Paper 3" in paper_type else 10)
 
-    include_diagram = st.checkbox("🖼️ Weka Swali la Mchoro (Diagram labeled X, Y, Z)", value=True)
+    d_col1, d_col2 = st.columns(2)
+    with d_col1:
+        include_diagram = st.checkbox("🖼️ Weka Mchoro wa Kisayansi / Specimen (X, Y, Z)", value=True)
+    with d_col2:
+        diag_q_num = st.number_input("📍 Mchoro Ukae Kwenye Swali Namba:", min_value=1, max_value=20, value=2 if "Paper 3" in paper_type else 4)
 
-    if st.button("✨ Tengeneza Mtihani Rasmi & Marking Scheme", use_container_width=True):
-        stu_header_info = selected_stu_label if "General" not in selected_stu_label else f"Class/Course: {class_name} | Candidate Name: ________________________ | Reg/Index No: ____________"
-        diagram_instruction = f"""
-        CRITICAL DIAGRAM RULE:
-        - Question 1 MUST refer to the printed diagram above labeled X, Y, and Z!
-        - Ask: "1. The diagram above shows a structure/setup in {gen_topic}."
-          (a) Identify the parts labeled X, Y, and Z. [3 marks]
-          (b) State TWO functions of part X. [2 marks]
-          (c) Explain what happens if part Y fails or is damaged. [2 marks]
-        """ if include_diagram else ""
+    if st.button("✨ Tengeneza Karatasi Rasmi ya Mtihani & Marking Scheme", use_container_width=True):
+        is_prac = "SCIENCE / TECHNICAL PRACTICAL" in paper_type
+        is_eng_p3 = "ENGLISH 101/3" in paper_type
+        is_kis_p3 = "KISWAHILI 102/3" in paper_type
+        stu_header_info = selected_stu_label if "General" not in selected_stu_label else f"Class/Form: {class_name} | Candidate's Name: ______________________ | Adm/Index No: ____________"
+        target_q = min(int(diag_q_num), int(gen_q_count))
+
+        if is_prac:
+            prac_rules = "Include a 'CONFIDENTIAL APPARATUS & REAGENTS / SPECIMENS LIST' box at the top, a Markdown PRACTICAL OBSERVATION TABLE (`| Test / Procedure | Observation | Conclusion |`), and authentic practical questions."
+        elif is_eng_p3:
+            prac_rules = "KCSE ENGLISH 101/3 (60 MARKS): Q1 Compulsory Imaginative Composition (20mks), Q2 Compulsory Essay on 'The Samaritan' by John Lara (20mks), Q3 Optional Set Texts (20mks: 'A Silent Song', 'Parliament of Owls', 'An Artist of the Floating World')."
+        elif is_kis_p3:
+            prac_rules = "KCSE KISWAHILI 102/3 FASIHI (80 MARKS - WRITE IN SWAHILI): Sehemu A Ushairi (Alama 20), Sehemu B Riwaya 'Nguu za Jadi' (Alama 20), Sehemu C Tamthilia 'Bembea ya Maisha' (Alama 20), Sehemu D Hadithi Fupi 'Mapambazuko ya Machweo' & Fasihi Simulizi (Alama 20)."
+        else:
+            prac_rules = "Follow authentic national board Paper 1 or Paper 2 rules (KNEC TVET Section A 40mks & Section B 60mks; KCSE structured questions with dotted answer lines and marks in brackets [2 marks])."
+
+        diag_rule = f"Write Questions 1 through {target_q - 1} first. Immediately BEFORE Question {target_q}, output `[[DIAGRAM_HERE]]` on its own line, then write Question {target_q} asking: (a) Name parts X, Y, and Z [3 marks] (b) State ONE function of X and ONE function of Y [2 marks] (c) Explain the effect if Z is damaged/removed [2 marks] (d) State TWO adaptations of X [2 marks]." if include_diagram else ""
 
         exam_prompt = f"""
-        Create an authentic, official examination paper following the EXACT real-world format of: **{exam_board}** for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by {st.session_state.full_name}.
-        Candidate Info: {stu_header_info}
-        Subject / Course Unit: {gen_subj} | Topic / Module: {gen_topic} | Total Questions: {gen_q_count}.
-
-        STRICT EXAM FORMATTING RULES FOR {exam_board}:
-        1. Start with the official header of **{exam_board}**: Institution Name ({st.session_state.school_name}), Exam Title, Subject/Unit Code & Name, Duration, Candidate's Name, Admission/Index/Registration Number, Signature, Date, and official "INSTRUCTIONS TO CANDIDATES".
-        2. Match the exact structure of {exam_board}:
-           - If KNEC/CDACC TVET: Divide into Section A (Short Structured Questions - 40 Marks) and Section B (Analytical/Practical Questions - 60 Marks).
-           - If University: Question 1 Compulsory (30 Marks) + Section B (Answer any two questions, 20 Marks each).
-           - If KPSEA/KJSEA (CBC): Use Competency-Based structured tasks and real-life scenarios.
-           - If KCSE / UNEB / NECTA / WAEC / GCSE / CBSE: Follow that exact board's official question style!
-        3. Include dotted answer lines (................................................................................) after questions where appropriate, and show exact marks in brackets like [2 marks] or [4 marks] at the right margin.
-        {diagram_instruction}
-        4. At the bottom, after a clear separator line, provide the complete **OFFICIAL MARKING SCHEME** with clear point-by-point mark allocation.
+        You are a Chief National Examiner for **{exam_board}** in **{country}** ({edu_level}), setting an official standard examination paper for **{st.session_state.school_name}**, prepared by **{st.session_state.full_name}**.
+        Custom Exam Title: **{custom_exam_name}** | Paper: **{paper_type}** | Subject: **{gen_subj}** | Topic: **{gen_topic}** | Candidate: {stu_header_info}.
+        Use authentic examiner action verbs (*"State two..."*, *"Distinguish between..."*, *"Account for..."*, *"Explain why..."*, *"Calculate..."*).
+        {prac_rules}
+        {diag_rule}
+        Total Questions: {gen_q_count}. At the bottom after `---`, provide the complete **OFFICIAL MARKING SCHEME** with exact marking points.
         """
-        with st.spinner(f"AI inatayarisha mtihani rasmi wa {exam_board}..."):
-            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2300)
+        with st.spinner(f"AI inatayarisha {paper_type}..."):
+            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2400)
             st.session_state.generated_exam_txt = er.choices[0].message.content
             st.session_state.last_scheme = er.choices[0].message.content
             st.session_state.has_diag = include_diagram
             st.session_state.active_board = exam_board
+            st.session_state.diag_q_saved = target_q
+            st.session_state.saved_custom_title = custom_exam_name
+            st.session_state.saved_paper_type = paper_type
+            st.session_state.saved_hex = hex_col
 
     if "generated_exam_txt" in st.session_state:
+        c_hex = st.session_state.get("saved_hex", "#1E3A8A")
+        p_t = st.session_state.get("saved_paper_type", paper_type)
+        c_title = st.session_state.get("saved_custom_title", custom_exam_name)
+        st.markdown(f"""
+        <div style="background: linear-gradient(90deg, {c_hex}, #0F172A); border: 2px solid #F59E0B; border-radius: 14px; padding: 18px; margin-bottom: 14px; color: white;">
+            <h2 style="margin:0; color:#FDE68A !important; text-align:center;">🏫 {st.session_state.school_name.upper()}</h2>
+            <h3 style="margin:4px 0; color:#FFFFFF !important; text-align:center;">{c_title.upper()}</h3>
+            <p style="margin:4px 0; text-align:center; color:#BAE6FD !important;"><b>{gen_subj.upper()} • {p_t}</b></p>
+            <hr style="border-color: rgba(255,255,255,0.25);">
+            <p style="margin:0; font-size:14px;"><b>Examiner:</b> {st.session_state.full_name} &nbsp;|&nbsp; <b>Class/Level:</b> {class_name} ({edu_level}) &nbsp;|&nbsp; <b>Board:</b> {st.session_state.get('active_board', exam_board)}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
         if "General" not in selected_stu_label:
             idx_s = stu_options.index(selected_stu_label) - 1
             s_rec = students_db[idx_s]
@@ -418,152 +460,33 @@ with tab1:
                 if s_rec[4]:
                     st.image(base64.b64decode(s_rec[4]), width=95)
             with h2:
-                st.info(f"🪪 **OFFICIAL CANDIDATE PAPER** | **Institution:** {st.session_state.school_name} | **Student:** {s_rec[2]} (Reg/Adm: {s_rec[1]}) | **Level:** {s_rec[3]}")
+                st.info(f"🪪 **CANDIDATE:** {s_rec[2]} | **ADM/REG NO:** {s_rec[1]} | **CLASS:** {s_rec[3]}")
 
-        if st.session_state.get("has_diag"):
-            st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption="Fig. 1: Examine the diagram above carefully to answer Question 1.", use_container_width=True)
-
-        st.markdown(st.session_state.generated_exam_txt)
-        st.download_button("🖨️ Pakua Karatasi ya Mtihani Tayari Ku-Print (.TXT)", data=st.session_state.generated_exam_txt.encode("utf-8"), file_name=f"Official_Exam_{gen_subj}.txt", mime="text/plain", use_container_width=True)
-
+        exam_body = st.session_state.generated_exam_txt
+        q_num_disp = st.session_state.get("diag_q_saved", 2)
+        if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
 with tab2:
     st.subheader("📸 Sahihisha Picha (Hadi 50) + Gundua Waliocopy (Levis vs James) au Kitabuni")
     sc1, sc2 = st.columns(2)
     with sc1:
-        exam_subject = st.text_input("📘 Somo:", value="Mathematics / ICT", key="m_sub")
+        exam_subject = st.text_input("📘 Somo:", value="Biology / ICT", key="m_sub")
     with sc2:
         total_out_of = st.number_input("💯 Jumla ya Alama:", min_value=10, max_value=200, value=50)
-
     marking_scheme = st.text_area("📝 Marking Scheme:", value=st.session_state.get("last_scheme", "")[:1500], height=80)
     exam_photos = st.file_uploader("📷 Chagua Picha za Mitihani (Hadi 50):", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
 
     if exam_photos and st.button(f"🤖 Sahihisha Karatasi {len(exam_photos)} & Kagua Wizi wa Mtihani", use_container_width=True):
         raw_results = []
         prog = st.progress(0)
-        for i, photo in enumerate(exam_photos[:50]):
-            graded = grade_single_paper(img_to_b64(photo), i + 1, exam_subject, total_out_of, marking_scheme, country, edu_level)
-
-def draw_exam_diagram(board_title, subject_txt, topic_txt):
-    img = Image.new("RGB", (820, 380), (255, 255, 255))
-    d = ImageDraw.Draw(img)
-    d.rectangle([10, 10, 810, 370], outline=(15, 23, 42), width=3)
-    d.text((25, 20), f"{board_title[:48]} — {subject_txt.upper()}", fill=(15, 23, 42))
-
-    subj_low = (subject_txt + " " + topic_txt).lower()
-    if any(k in subj_low for k in ["bio", "cell", "plant", "heart", "digest", "resp", "eye", "tooth", "anat", "med", "nurs"]):
-        d.ellipse([230, 85, 570, 315], outline=(22, 101, 52), width=6, fill=(220, 252, 231))
-        d.ellipse([250, 105, 550, 295], outline=(21, 128, 61), width=3)
-        d.ellipse([365, 165, 445, 235], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
-        d.ellipse([290, 145, 345, 185], fill=(234, 179, 8), outline=(161, 98, 7), width=2)
-        d.ellipse([465, 225, 515, 260], fill=(37, 99, 235), outline=(30, 64, 175), width=2)
-    elif any(k in subj_low for k in ["phys", "circuit", "electr", "light", "wave", "force", "eng", "mech", "ict", "comp", "net"]):
-        d.rectangle([250, 100, 550, 290], outline=(15, 23, 42), width=4)
-        d.line([250, 185, 250, 205], fill=(255, 255, 255), width=8)
-        d.line([225, 185, 275, 185], fill=(220, 38, 38), width=5)
-        d.line([238, 205, 262, 205], fill=(15, 23, 42), width=5)
-        d.ellipse([375, 75, 425, 125], fill=(254, 240, 138), outline=(15, 23, 42), width=3)
-        d.rectangle([365, 275, 435, 305], fill=(186, 230, 253), outline=(15, 23, 42), width=3)
-    else:
-        d.polygon([(400, 80), (240, 300), (560, 300)], outline=(30, 58, 138), fill=(219, 234, 254), width=4)
-        d.line([(400, 80), (400, 300)], fill=(220, 38, 38), width=3)
-
-    d.line([(150, 130), (275, 140)], fill=(220, 38, 38), width=3)
-    d.text((120, 120), "X", fill=(220, 38, 38))
-    d.line([(650, 195), (435, 195)], fill=(220, 38, 38), width=3)
-    d.text((662, 185), "Y", fill=(220, 38, 38))
-    d.line([(650, 265), (505, 250)], fill=(220, 38, 38), width=3)
-    d.text((662, 255), "Z", fill=(220, 38, 38))
-    d.text((25, 342), "Examine the diagram above carefully and answer Question 1.", fill=(71, 85, 105))
-    return img
-
-with tab1:
-    st.subheader("📝 Tengeneza & Print Mtihani Rasmi (KNEC, KCSE, CBC, TVET, University, UNEB, WAEC, CBSE...)")
-    auto_board = get_exam_board_info(country, edu_level)
-    exam_board = st.text_input("🏛️ Baraza / Aina ya Mtihani (Unaweza kubadilisha mfano KNEC, CDACC, KASNEB, KCSE, UNEB, WAEC):", value=auto_board)
-
-    students_db = get_students(st.session_state.login_id)
-    stu_options = ["General Class Exam (Bila Mwanafunzi Maalum)"] + [f"{s[2]} (Adm: {s[1]} | {s[3]})" for s in students_db]
-    selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi wa Kuweka Picha & Jina Kwenye Mtihani:", stu_options)
-
-    g1, g2, g3 = st.columns(3)
-    with g1:
-        gen_subj = st.text_input("📘 Somo / Course Unit:", value="Biology / ICT / Engineering", key="g_sub")
-    with g2:
-        gen_topic = st.text_input("🎯 Mada (Topic / Module):", value="Cell Structure / Computer Hardware", key="g_top")
-    with g3:
-        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 5, 20, 8)
-
-    include_diagram = st.checkbox("🖼️ Weka Swali la Mchoro (Diagram labeled X, Y, Z — 'Name part X & state its function')", value=True)
-
-    if st.button("✨ Tengeneza Mtihani Rasmi & Marking Scheme", use_container_width=True):
-        stu_header_info = selected_stu_label if "General" not in selected_stu_label else f"Class/Course: {class_name} | Candidate Name: ________________________ | Reg/Index No: ____________"
-        diagram_instruction = f"""
-        CRITICAL DIAGRAM RULE:
-        - Question 1 MUST refer to the printed diagram above labeled X, Y, and Z!
-        - Ask: "1. The diagram above shows a structure/setup in {gen_topic}."
-          (a) Identify the parts labeled X, Y, and Z. [3 marks]
-          (b) State TWO functions of part X. [2 marks]
-          (c) Explain what happens if part Y fails or is damaged. [2 marks]
-        """ if include_diagram else ""
-
-        exam_prompt = f"""
-        Create an authentic, official examination paper following the EXACT real-world format of: **{exam_board}** for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by {st.session_state.full_name}.
-        Candidate Info: {stu_header_info}
-        Subject / Course Unit: {gen_subj} | Topic / Module: {gen_topic} | Total Questions: {gen_q_count}.
-
-        STRICT EXAM FORMATTING RULES FOR {exam_board}:
-        1. Start with the official header of **{exam_board}**: Institution Name ({st.session_state.school_name}), Exam Title, Subject/Unit Code & Name, Duration, Candidate's Name, Admission/Index/Registration Number, Signature, Date, and official "INSTRUCTIONS TO CANDIDATES".
-        2. Match the exact structure of {exam_board}:
-           - If KNEC/CDACC TVET: Divide into Section A (Short Structured Questions - 40 Marks) and Section B (Analytical/Practical Questions - 60 Marks).
-           - If University: Question 1 Compulsory (30 Marks) + Section B (Answer any two questions, 20 Marks each).
-           - If KPSEA/KJSEA (CBC): Use Competency-Based structured tasks and real-life scenarios.
-           - If KCSE / UNEB / NECTA / WAEC / GCSE / CBSE: Follow that exact board's official question style!
-        3. Include dotted answer lines (................................................................................) after questions where appropriate, and show exact marks in brackets like [2 marks] or [4 marks] at the right margin.
-        {diagram_instruction}
-        4. At the bottom, after a clear separator line, provide the complete **OFFICIAL MARKING SCHEME** with clear point-by-point mark allocation.
-        """
-        with st.spinner(f"AI inatayarisha mtihani rasmi wa {exam_board}..."):
-            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2300)
-            st.session_state.generated_exam_txt = er.choices[0].message.content
-            st.session_state.last_scheme = er.choices[0].message.content
-            st.session_state.has_diag = include_diagram
-            st.session_state.active_board = exam_board
-
-    if "generated_exam_txt" in st.session_state:
-        if "General" not in selected_stu_label:
-            idx_s = stu_options.index(selected_stu_label) - 1
-            s_rec = students_db[idx_s]
-            h1, h2 = st.columns([1, 4])
-            with h1:
-                if s_rec[4]: st.image(base64.b64decode(s_rec[4]), width=95)
-            with h2:
-                st.info(f"🪪 **OFFICIAL CANDIDATE PAPER** | **Institution:** {st.session_state.school_name} | **Student:** {s_rec[2]} (Reg/Adm: {s_rec[1]}) | **Level:** {s_rec[3]}")
-
-        if st.session_state.get("has_diag"):
-            st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption="Fig. 1: Examine the diagram above carefully to answer Question 1.", use_container_width=True)
-
-        st.markdown(st.session_state.generated_exam_txt)
-        st.download_button("🖨️ Pakua Karatasi ya Mtihani Tayari Ku-Print (.TXT)", data=st.session_state.generated_exam_txt.encode("utf-8"), file_name=f"Official_Exam_{gen_subj}.txt", mime="text/plain", use_container_width=True)
-
-with tab2:
-    st.subheader("📸 Sahihisha Picha (Hadi 50) + Gundua Waliocopy (Levis vs James) au Kitabuni")
-    sc1, sc2 = st.columns(2)
-    with sc1:
-        exam_subject = st.text_input("📘 Somo:", value="Mathematics / ICT", key="m_sub")
-    with sc2:
-        total_out_of = st.number_input("💯 Jumla ya Alama:", min_value=10, max_value=200, value=50)
-
-    marking_scheme = st.text_area("📝 Marking Scheme:", value=st.session_state.get("last_scheme", "")[:1500], height=80)
-    exam_photos = st.file_uploader("📷 Chagua Picha za Mitihani (Hadi 50):", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
-
-    if exam_photos and st.button(f"🤖 Sahihisha Karatasi {len(exam_photos)} & Kagua Wizi wa Mtihani", use_container_width=True):
-        raw_results = []
-        prog = st.progress(0)
+        saved_roster = get_students(st.session_state.login_id)
         for i, photo in enumerate(exam_photos[:50]):
             graded = grade_single_paper(img_to_b64(photo), i + 1, exam_subject, total_out_of, marking_scheme, country, edu_level)
             pct = float(graded.get("percentage", 0))
+            stu_nm = graded.get("student_name", f"Student {i+1}")
+            matched_idx = next((s[1] for s in saved_roster if s[2].lower() in stu_nm.lower() or stu_nm.lower() in s[2].lower()), f"AUTO/{i+1:03d}")
             raw_results.append({
-                "Student Name": graded.get("student_name", f"Student {i+1}"),
+                "Index No": matched_idx,
+                "Student Name": stu_nm,
                 "Score": f"{graded.get('raw_score', 0)}/{total_out_of}",
                 "Percentage (%)": round(pct, 1),
                 "Grade": get_curriculum_grade(pct, country, edu_level),
@@ -585,13 +508,63 @@ with tab2:
     if "photo_graded_df" in st.session_state:
         gdf = st.session_state.photo_graded_df
         st.dataframe(gdf, use_container_width=True)
-        st.download_button("📥 Pakua Matokeo & Ripoti ya Anti-Cheating (.CSV)", data=gdf.to_csv(index=False).encode("utf-8"), file_name=f"{class_name}_{exam_subject}_Results.csv", mime="text/csv", use_container_width=True)
+        st.download_button("📥 Pakua Matokeo (.CSV)", data=gdf.to_csv(index=False).encode("utf-8"), file_name=f"{class_name}_{exam_subject}.csv", mime="text/csv", use_container_width=True)
 
 with tab3:
-    st.subheader("🧠 AI Teacher Advisor & Remedial Homework Generator")
-    sample_data = [{"Student Name": "Levis Wafula", "Math": 84, "ICT": 90}, {"Student Name": "James Ochieng", "Math": 42, "ICT": 48}]
-    edited_df = st.data_editor(st.session_state.get("photo_graded_df", pd.DataFrame(sample_data)), num_rows="dynamic", use_container_width=True)
-    if st.button("🚀 Tambua Udhaifu, Ushauri & Kazi ya Ziada (Remedial Work)", use_container_width=True):
+    st.subheader("📊 Principal Executive Analytics, Report Card, Parent SMS & Career Guidance")
+    sample_multi = [
+        {"Index No": "20401105/001", "Student Name": "Amina Hassan", "Math": 91, "English": 85, "Kiswahili": 89, "Biology": 92, "ICT": 94},
+        {"Index No": "20401105/002", "Student Name": "Levis Wafula", "Math": 84, "English": 78, "Kiswahili": 81, "Biology": 86, "ICT": 90},
+        {"Index No": "20401105/003", "Student Name": "Brian Ochieng", "Math": 42, "English": 72, "Kiswahili": 68, "Biology": 48, "ICT": 55},
+        {"Index No": "20401105/004", "Student Name": "Dennis Kiprop", "Math": 35, "English": 49, "Kiswahili": 52, "Biology": 39, "ICT": 44}
+    ]
+    edited_df = st.data_editor(st.session_state.get("photo_graded_df", pd.DataFrame(sample_multi)), num_rows="dynamic", use_container_width=True)
+
+    num_cols = [c for c in edited_df.columns if c not in ["Rank", "Index No", "Student Name", "Score", "Grade", "Anti-Cheating Status", "Weakness Detected", "AI Remark"]]
+    if num_cols:
+        calc_df = edited_df.copy()
+        for col in num_cols:
+            calc_df[col] = pd.to_numeric(calc_df[col], errors="coerce").fillna(0)
+        calc_df["Mean (%)"] = (calc_df[num_cols].sum(axis=1) / len(num_cols)).round(1)
+        calc_df["Overall Grade"] = calc_df["Mean (%)"].apply(lambda x: get_curriculum_grade(x, country, edu_level))
+        calc_df = calc_df.sort_values(by="Mean (%)", ascending=False).reset_index(drop=True)
+        if "Rank" not in calc_df.columns:
+            calc_df.insert(0, "Rank", calc_df.index + 1)
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("🏆 Top Student", f"{calc_df.iloc[0]['Student Name']} ({calc_df.iloc[0]['Mean (%)']}%)")
+        m2.metric("📈 Class Mean Score", f"{calc_df['Mean (%)'].mean():.1f}%")
+        subj_avgs = calc_df[num_cols].mean()
+        m3.metric("⚠️ Weakest Subject", f"{subj_avgs.idxmin()} ({subj_avgs.min():.1f}%)")
+
+        st.markdown("#### 📈 Principal's Subject Performance Chart")
+        st.bar_chart(subj_avgs)
+
+        st.markdown("---")
+        st.markdown("#### 📄 Official Printable Report Card + Parent SMS + CBC/KUCCPS Career Advisor")
+        sel_rep_stu = st.selectbox("👤 Chagua Mwanafunzi wa Kutengenezea Report Card & SMS ya Mzazi:", calc_df["Student Name"].tolist())
+        if st.button(f"✨ Tengeneza Official Report Card, Parent SMS & Career Advice kwa {sel_rep_stu}", use_container_width=True):
+            s_data = calc_df[calc_df["Student Name"] == sel_rep_stu].iloc[0].to_dict()
+            rep_prompt = f"""
+            You are the Principal & Academic Director at {st.session_state.school_name} ({country} — {edu_level}, Class: {class_name}).
+            Student Record: {s_data}. Class Size: {len(calc_df)}.
+            Generate 3 clear sections:
+            1. **OFFICIAL STUDENT REPORT CARD:** Include Index No, Class Teacher's Remark, Principal's Remark, and subjects to improve.
+            2. **PARENT SMS / WHATSAPP ALERT (Zeraki SMS Style):** A short, polite 160-character SMS to the parent showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank, and a brief note.
+            3. **CBC PATHWAY / KUCCPS UNIVERSITY & TVET CAREER GUIDANCE:** Recommend the top 3 career paths/degree/diploma courses they qualify for!
+            """
+            with st.spinner("AI inaandaa Report Card, SMS ya mzazi na ushauri wa kozi..."):
+                rr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": rep_prompt}], temperature=0.5, max_tokens=1400)
+                st.session_state.rep_card_out = rr.choices[0].message.content
+                st.session_state.rep_stu_name = sel_rep_stu
+
+        if "rep_card_out" in st.session_state:
+            st.success(f"🪪 Official Report Card & Parent SMS — {st.session_state.get('rep_stu_name', '')}")
+            st.markdown(st.session_state.rep_card_out)
+            st.download_button("🖨️ Pakua Official Report Card & Parent SMS (.TXT)", data=st.session_state.rep_card_out.encode("utf-8"), file_name=f"{st.session_state.get('rep_stu_name', 'Student')}_ReportCard.txt", mime="text/plain", use_container_width=True)
+
+    st.markdown("---")
+    if st.button("🧠 Tambua Udhaifu wa Darasa Zima & Tengeneza Kazi ya Ziada (Remedial Homework)", use_container_width=True):
         diag_prompt = f"As an educational coach for {st.session_state.full_name} at {st.session_state.school_name} ({country}, {edu_level}), analyze these scores:\n{edited_df.to_string(index=False)}\nGive: 1. Weakness Diagnosis 2. Teacher Advice 3. 6-question Remedial Homework with answers."
         with st.spinner("AI inachambua..."):
             dr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": diag_prompt}], temperature=0.6, max_tokens=1600)
@@ -613,29 +586,35 @@ with tab4:
                     st.rerun()
 
 with tab5:
-    st.subheader("👨‍🎓 Sajili Wasifu & Picha za Wanafunzi (Student Profiles)")
-    sc_a, sc_b, sc_c = st.columns(3)
+    st.subheader("👨‍🎓 Sajili Wanafunzi & Auto-Generate School Index Numbers")
+    st.caption("Weka Msimbo wa Shule (mfano KNEC Code '20401105' au 'KTTI/2026') na mfumo utampa kila mwanafunzi Index Number yake kiotomatiki.")
+    all_stus = get_students(st.session_state.login_id)
+    next_seq = f"{len(all_stus) + 1:03d}"
+
+    sc_code, sc_a, sc_b, sc_c = st.columns([2, 2, 2, 2])
+    with sc_code:
+        school_code = st.text_input("🏛️ School Exam / KNEC Code:", value="20401105")
     with sc_a:
-        s_adm = st.text_input("🆔 Admission / Reg No:", placeholder="Mfano: KSB/2026/014")
+        auto_index = f"{school_code.strip()}/{next_seq}"
+        s_adm = st.text_input("🆔 Auto Index / Reg No:", value=auto_index)
     with sc_b:
         s_name = st.text_input("👤 Jina la Mwanafunzi:", placeholder="Mfano: James Ochieng")
     with sc_c:
         s_lvl = st.text_input("🎓 Darasa / Ngazi:", value=class_name)
-    s_pic = st.file_uploader("📸 Picha ya Mwanafunzi (Passport / Photo):", type=["jpg", "jpeg", "png"], key="stu_pic")
+    s_pic = st.file_uploader("📸 Picha ya Mwanafunzi:", type=["jpg", "jpeg", "png"], key="stu_pic")
 
-    if st.button("➕ Hifadhi Wasifu wa Mwanafunzi", use_container_width=True):
+    if st.button("➕ Hifadhi Mwanafunzi & Index Number Yake", use_container_width=True):
         if s_adm and s_name:
             add_student_profile(st.session_state.login_id, s_adm, s_name, s_lvl, process_avatar(s_pic))
-            st.success(f"✅ Mwanafunzi {s_name} ({s_adm}) amesajiliwa kwenye {st.session_state.school_name}!")
+            st.success(f"✅ Mwanafunzi {s_name} amepewa Index Number: {s_adm}!")
             st.rerun()
         else:
-            st.warning("⚠️ Weka Admission No na Jina la Mwanafunzi.")
+            st.warning("⚠️ Weka Jina la Mwanafunzi.")
 
     st.markdown("---")
-    all_stus = get_students(st.session_state.login_id)
     if all_stus:
-        st.write(f"**Wanafunzi Waliosajiliwa ({len(all_stus)}):**")
-        for sid, sadm, sname, slvl, sphoto in all_stus:
+        st.write(f"**Orodha ya Wanafunzi & Index Numbers Zao ({len(all_stus)}):**")
+                for sid, sadm, sname, slvl, sphoto in all_stus:
             c_img, c_txt = st.columns([1, 5])
             with c_img:
                 if sphoto:
@@ -643,7 +622,7 @@ with tab5:
                 else:
                     st.write("👤")
             with c_txt:
-                st.write(f"**{sname}** | Adm: `{sadm}` | Ngazi: {slvl}")
+                st.write(f"**{sname}** | Index No: **`{sadm}`** | Ngazi: {slvl}")
 
     st.markdown("---")
     st.subheader("👨‍🏫 Badilisha Picha Yako ya Mwalimu")
@@ -653,5 +632,6 @@ with tab5:
         update_teacher_avatar(st.session_state.login_id, b64_n)
         st.session_state.avatar_b64 = b64_n
         st.rerun()
+
         
-    
+                                                                        
