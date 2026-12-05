@@ -24,7 +24,20 @@ def get_bg_css():
         background: radial-gradient(circle at top right, #1E1B4B 0%, #0B1120 45%, #050811 100%) !important;
     }
     """
-h1, h2, h3, label, p {{ color: #F8FAFC !important; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }}
+st.markdown(f"""
+<style>
+{get_bg_css()}
+[data-testid="stHeader"] {{ background: rgba(0,0,0,0) !important; }}
+[data-testid="stMainBlockContainer"] {{
+    background: rgba(15, 23, 42, 0.38);
+    backdrop-filter: blur(3px);
+    border-radius: 20px;
+    padding: 1.8rem;
+    margin-top: 1rem;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}}
+h1, h2, h3, label, p {{ color: #F8FAFC !important; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }}
 h1, h2 {{
     background: linear-gradient(90deg, #38BDF8, #818CF8, #FBBF24);
     -webkit-background-clip: text;
@@ -38,15 +51,9 @@ div.stButton > button {{
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 14px;
     font-weight: 700;
-    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
-}}
-div.stButton > button:hover {{
-    border-color: #FBBF24;
-    box-shadow: 0 12px 26px rgba(56, 189, 248, 0.55);
 }}
 .teacher-card {{
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(12px);
+    background: rgba(15, 23, 42, 0.75);
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-left: 5px solid #F59E0B;
     border-radius: 16px;
