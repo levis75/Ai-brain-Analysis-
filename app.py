@@ -361,7 +361,6 @@ def detect_peer_copying(results_list):
     "👨‍🎓 5. Student Profiles",
     "🎙️ 6. AI Voice Assistant"
 ])
-
 with tab1:
     st.subheader("📝 Global & National Exam Generator (All Levels • Zero-Error Curriculum Engine)")
     country_formats = {
