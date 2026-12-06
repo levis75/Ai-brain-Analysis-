@@ -353,6 +353,14 @@ def detect_peer_copying(results_list):
     if len(results_list) < 2:
         return results_list
     roster_txt = "\n".join([f"- {r['Student Name']} ({r['Percentage (%)']}%): {r['_fp']}" for r in results_list])
+c1, c2, c3 = st.columns(3)
+with c1:
+    country = st.selectbox("🌍 Nchi:", ["🇰🇪 Kenya (CBC / KCSE / Uni)", "🇺🇬 Uganda (UNEB / Uni)", "🇹🇿 Tanzania (NECTA / Uni)", "🇳🇬 Nigeria (WAEC / Uni)", "🇿🇦 South Africa (CAPS)", "🇬🇧 UK (GCSE / Uni)", "🇺🇸 USA (GPA)", "🇨🇳 China (Gaokao)", "🇮🇳 India (CBSE)", "🇨🇦 Canada (Levels 1-4)"])
+with c2:
+    edu_level = st.selectbox("🎓 Ngazi ya Elimu:", ["1. Primary School", "2. Junior Secondary", "3. High School", "4. TVET / College", "5. University"])
+with c3:
+    class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 4 / TVET Year 1")
+    
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📝 1. Exam & Practicals",
     "📸 2. Auto-Mark & Copy Check",
