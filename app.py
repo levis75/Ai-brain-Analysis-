@@ -576,19 +576,12 @@ with tab3:
         st.markdown("#### 📄 Official Printable Report Card + Parent SMS + Career Advisor")
         sel_rep_stu = st.selectbox("👤 Chagua Mwanafunzi wa Kutengenezea Report Card & SMS ya Mzazi:", calc_df["Student Name"].tolist())
         if st.button(f"✨ Tengeneza Official Report Card, Parent SMS & Career Advice kwa {sel_rep_stu}", use_container_width=True):
-            s_data = calc_df[calc_df["Student Name"] == sel_rep_stu].iloc[0].to_dict()
-            rep_prompt = f"""
-            You are the Principal & Academic Director at {st.session_state.school_name} ({country} — {edu_level}, Class: {class_name}).
-            Student Record: {s_data}. Class Size: {len(calc_df)}.
-            Generate 3 clear sections:
-            1. **OFFICIAL STUDENT REPORT CARD:** Include Index No, Class Teacher's Remark, Principal's Remark, and subjects to improve.
-            2. **PARENT SMS / WHATSAPP ALERT:** A short, polite 160-character SMS to the parent showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank, and a brief note.
-            3. **NATIONAL UNIVERSITY & TVET CAREER GUIDANCE ({active_c_key}):** Recommend the top 3 career paths/degree/diploma courses they qualify for!
-            """
             with st.spinner("AI inaandaa Report Card, SMS ya mzazi na ushauri wa kozi..."):
                 rr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": rep_prompt}], temperature=0.3, max_tokens=1400)
                 st.session_state.rep_card_out = rr.choices[0].message.content
                 st.session_state.rep_stu_name = sel_rep_stu
+                rep_prompt = f"You are the Principal at {st.session_state.school_name} ({country} — {edu_level}, Class: {class_name}). Student Record: {s_data}. Class Size: {len(calc_df)}. Generate 3 clear sections: 1. OFFICIAL STUDENT REPORT CARD (Index No, Class Teacher Remark, Principal Remark, subjects to improve). 2. PARENT SMS / WHATSAPP ALERT (short 160-char SMS showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank). 3. NATIONAL UNIVERSITY & TVET CAREER GUIDANCE ({active_c_key}) recommending top 3 courses they qualify for."
+                
 
         if "rep_card_out" in st.session_state:
             st.success(f"🪪 Official Report Card & Parent SMS — {st.session_state.get('rep_stu_name', '')}")
