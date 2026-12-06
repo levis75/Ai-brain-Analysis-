@@ -750,7 +750,8 @@ with tab6:
             }}
             </script>
             """, height=0)
-
+    if "voice_chat_history" not in st.session_state:
+        st.session_state.voice_chat_history = []
     for m in st.session_state.voice_chat_history:
         with st.chat_message(m["role"], avatar="👨‍🏫" if m["role"] == "user" else "🤖"):
             st.markdown(m["content"])
