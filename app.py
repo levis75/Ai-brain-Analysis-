@@ -2,9 +2,9 @@ import streamlit as st
 from groq import Groq
 import pandas as pd
 from PIL import Image, ImageDraw, ImageFont
-import io, base64, json, sqlite3, hashlib, os
+import io, base64, json, sqlite3, hashlib, os, re
 
-st.set_page_config(page_title="AI Brain Analytics — Complete School & Exam Suite", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="AI Brain Analytics — Global & National School Suite", page_icon="🎓", layout="wide")
 
 def get_bg_css():
     if os.path.exists("file_000000007a3c82109b64eb12eb2cfaaa.png"):
@@ -24,12 +24,13 @@ def get_bg_css():
         background: radial-gradient(circle at top right, #1E1B4B 0%, #0B1120 45%, #050811 100%) !important;
     }
     """
+
 st.markdown(f"""
 <style>
 {get_bg_css()}
 [data-testid="stHeader"] {{ background: rgba(0,0,0,0) !important; }}
 [data-testid="stMainBlockContainer"] {{
-    background: rgba(15, 23, 42, 0.38);
+    background: rgba(15, 23, 42, 0.42);
     backdrop-filter: blur(3px);
     border-radius: 20px;
     padding: 1.8rem;
@@ -53,7 +54,7 @@ div.stButton > button {{
     font-weight: 700;
 }}
 .teacher-card {{
-    background: rgba(15, 23, 42, 0.75);
+    background: rgba(15, 23, 42, 0.78);
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-left: 5px solid #F59E0B;
     border-radius: 16px;
@@ -62,24 +63,7 @@ div.stButton > button {{
 }}
 </style>
 """, unsafe_allow_html=True)
-def make_school_banner():
-    img = Image.new("RGB", (900, 200), (15, 23, 42))
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, 900, 150], fill=(20, 35, 65))
-    d.rectangle([0, 150, 900, 200], fill=(30, 41, 59))
-    d.rectangle([220, 14, 680, 135], fill=(15, 81, 50), outline=(245, 158, 11), width=6)
-    d.text((260, 42), "AI BRAIN SCHOOL ANALYTICS & EXAM SUITE", fill=(255, 255, 255))
-    d.text((255, 80), "EXAMS • AUTO-MARK • REPORT CARDS • PARENT SMS", fill=(167, 243, 208))
-    d.ellipse([90, 50, 140, 100], fill=(146, 64, 14))
-    d.rounded_rectangle([75, 104, 155, 194], radius=18, fill=(2, 132, 199))
-    d.line([165, 124, 215, 76], fill=(146, 64, 14), width=10)
-    for idx, col in enumerate([(245, 158, 11), (16, 185, 129), (236, 72, 153)]):
-        x = 705 + idx * 60
-        d.ellipse([x, 80, x + 36, 116], fill=(120, 53, 15))
-        d.rounded_rectangle([x - 4, 120, x + 40, 194], radius=14, fill=col)
-    return img
 
-st.image(make_school_banner(), use_container_width=True)
 client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
 def process_avatar(uploaded_file):
@@ -185,8 +169,8 @@ if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
 if not st.session_state.logged_in:
-    st.title("🔐 AI Brain Analytics — Educator & Principal Portal")
-    st.caption("Ingia na Email au Namba Yako ya Simu • Kila Mwalimu Ana Akaunti Yake na Wanafunzi Wake")
+    st.title("🔐 AI Brain Analytics — Global Educator & Principal Portal")
+    st.caption("Ingia na Email au Namba Yako ya Simu • Kila Mwalimu Ana Akaunti Yake, Shule Yake, na Wanafunzi Wake")
     t_login, t_reg, t_forgot = st.tabs(["🔑 Ingia (Login)", "📝 Jisajili Mpya (Sign Up)", "🔄 Forgot Password"])
 
     with t_login:
@@ -206,7 +190,7 @@ if not st.session_state.logged_in:
                 st.error("❌ Email/Simu au Password si sahihi.")
 
     with t_reg:
-        r_name = st.text_input("👨‍🏫 Jina Kamili (Hata kama linafanana na wengine):", placeholder="Mfano: Tr. Levis Wafula")
+        r_name = st.text_input("👨‍🏫 Jina Kamili:", placeholder="Mfano: Tr. Levis Wafula")
         r_school = st.text_input("🏫 Jina la Shule / Chuo:", placeholder="Mfano: Karen Technical Training Institute")
         r_dept = st.text_input("📘 Idara / Masomo:", placeholder="Mfano: ICT & Mathematics")
         r_id = st.text_input("📧 Email au Namba ya Simu:", placeholder="Mfano: levis.ktti@gmail.com")
@@ -245,16 +229,10 @@ with p_col2:
         <p style="margin:4px 0 0 0; color:#93C5FD !important;">👤 <b>{st.session_state.full_name}</b> • 📘 {st.session_state.department} • 🛡️ Enterprise School Analytics</p>
     </div>
     """, unsafe_allow_html=True)
-
 with p_col3:
     if st.button("🚪 Logout", use_container_width=True):
         st.session_state.logged_in = False
         st.rerun()
-
-def get_exam_board_info(country_str, level_str):
-    boards = {"Kenya": "KNEC (KCSE / KPSEA / KJSEA / TVET)", "Uganda": "UNEB (PLE / UCE / UACE)", "Tanzania": "NECTA (PSLE / CSEE / ACSEE)", "Nigeria": "WAEC / NECO", "South Africa": "DBE (NSC / CAPS)", "UK": "UK GCSE / A-LEVEL", "USA": "USA COMMON CORE / AP", "China": "CHINA GAOKAO STANDARD", "India": "CBSE / ICSE BOARD", "Canada": "CANADIAN PROVINCIAL BOARD"}
-    b = next((v for k, v in boards.items() if k in country_str), "OFFICIAL EXAMINATION BOARD")
-    return f"UNIVERSITY SENATE EXAM ({b})" if "University" in level_str else f"{b} — {level_str.upper()}"
 
 def get_curriculum_grade(score, country, level):
     if "University" in level or "TVET" in level:
@@ -281,72 +259,59 @@ def get_curriculum_grade(score, country, level):
         return "Level 4 (A)" if score >= 80 else "Level 3 (B)" if score >= 70 else "Level 2 (C)" if score >= 60 else "Level 1 (D)" if score >= 50 else "R (<50%)"
     return "A (4.0)" if score >= 90 else "B (3.0)" if score >= 80 else "C (2.0)" if score >= 70 else "D (1.0)" if score >= 60 else "F"
 
-def draw_exam_diagram(board_title, subject_txt, topic_txt):
-    img = Image.new("RGB", (900, 440), (248, 250, 252))
+def draw_exam_diagram(subject_txt, specific_topic_txt):
+    img = Image.new("RGB", (880, 340), (255, 255, 255))
     d = ImageDraw.Draw(img)
     try:
         font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
-        font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 16)
+        font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
     except Exception:
         font_lg = ImageFont.load_default()
         font_md = ImageFont.load_default()
 
-    d.rectangle([12, 12, 888, 428], outline=(15, 23, 42), width=4)
-    d.rectangle([12, 12, 888, 56], fill=(15, 23, 42))
-    d.text((28, 22), f"{board_title[:42]} — {subject_txt.upper()}", fill=(255, 255, 255), font=font_md)
-
-    subj_low = (subject_txt + " " + topic_txt).lower()
-    if any(k in subj_low for k in ["ict", "comp", "hard", "soft", "net", "tech", "syst"]):
-        d.rounded_rectangle([210, 85, 490, 265], radius=14, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
-        d.rectangle([228, 102, 472, 245], fill=(56, 189, 248))
-        d.rectangle([325, 265, 375, 305], fill=(71, 85, 105))
-        d.rounded_rectangle([280, 302, 420, 318], radius=6, fill=(30, 41, 59))
-        d.rounded_rectangle([535, 85, 675, 335], radius=12, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
-        d.rectangle([555, 108, 655, 132], fill=(148, 163, 184))
-        d.rectangle([555, 145, 655, 168], fill=(148, 163, 184))
-        d.ellipse([592, 265, 618, 291], fill=(34, 197, 94), outline=(255, 255, 255), width=2)
-        d.rounded_rectangle([210, 330, 490, 375], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
-        for kx in range(225, 470, 26):
-            d.rectangle([kx, 340, kx + 18, 350], fill=(226, 232, 240))
-            d.rectangle([kx, 355, kx + 18, 365], fill=(226, 232, 240))
-        d.line([(125, 165), (210, 165)], fill=(220, 38, 38), width=4)
-        d.ellipse([78, 142, 124, 188], fill=(220, 38, 38))
-        d.text((92, 152), "X", fill=(255, 255, 255), font=font_lg)
-        d.line([(765, 195), (675, 195)], fill=(220, 38, 38), width=4)
-        d.ellipse([766, 172, 812, 218], fill=(220, 38, 38))
-        d.text((781, 182), "Y", fill=(255, 255, 255), font=font_lg)
-        d.line([(125, 352), (210, 352)], fill=(220, 38, 38), width=4)
-        d.ellipse([78, 329, 124, 375], fill=(220, 38, 38))
-        d.text((93, 339), "Z", fill=(255, 255, 255), font=font_lg)
-    elif any(k in subj_low for k in ["bio", "cell", "plant", "heart", "digest", "resp", "eye", "tooth"]):
-        d.ellipse([260, 85, 620, 345], outline=(22, 101, 52), width=7, fill=(220, 252, 231))
-        d.ellipse([282, 105, 598, 325], outline=(21, 128, 61), width=3)
-        d.ellipse([400, 175, 485, 250], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
-        d.ellipse([320, 150, 380, 195], fill=(234, 179, 8), outline=(161, 98, 7), width=2)
-        d.ellipse([505, 240, 560, 280], fill=(37, 99, 235), outline=(30, 64, 175), width=2)
-        d.line([(155, 145), (305, 155)], fill=(220, 38, 38), width=4)
-        d.ellipse([108, 122, 154, 168], fill=(220, 38, 38))
-        d.text((123, 132), "X", fill=(255, 255, 255), font=font_lg)
-        d.line([(725, 212), (485, 212)], fill=(220, 38, 38), width=4)
-        d.ellipse([726, 189, 772, 235], fill=(220, 38, 38))
-        d.text((741, 199), "Y", fill=(255, 255, 255), font=font_lg)
-        d.line([(725, 285), (555, 265)], fill=(220, 38, 38), width=4)
-        d.ellipse([726, 262, 772, 308], fill=(220, 38, 38))
-        d.text((741, 272), "Z", fill=(255, 255, 255), font=font_lg)
+    q_txt = (subject_txt + " " + specific_topic_txt).lower()
+    if any(k in q_txt for k in ["net", "topo", "lan", "wan", "rout", "switch", "server"]):
+        d.rectangle([380, 35, 500, 95], fill=(30, 41, 59), outline=(15, 23, 42), width=3)
+        d.ellipse([395, 140, 485, 190], fill=(56, 189, 248), outline=(15, 23, 42), width=3)
+        d.line([(440, 95), (440, 140)], fill=(15, 23, 42), width=4)
+        for nx in range(220, 700, 220):
+            d.line([(440, 190), (nx, 245)], fill=(15, 23, 42), width=3)
+            d.rectangle([nx - 45, 245, nx + 45, 290], fill=(148, 163, 184), outline=(15, 23, 42), width=3)
+        pts = [("A", (250, 65), (380, 65)), ("B", (610, 165), (485, 165)), ("C", (760, 265), (705, 265))]
+    elif any(k in q_txt for k in ["cpu", "arch", "memor", "alu", "control", "process", "operat"]):
+        d.rectangle([240, 45, 640, 285], fill=(241, 245, 249), outline=(15, 23, 42), width=4)
+        d.rectangle([270, 70, 430, 150], fill=(186, 230, 253), outline=(15, 23, 42), width=3)
+        d.rectangle([270, 175, 430, 255], fill=(253, 230, 138), outline=(15, 23, 42), width=3)
+        d.rectangle([465, 70, 610, 255], fill=(187, 247, 208), outline=(15, 23, 42), width=3)
+        pts = [("A", (150, 110), (270, 110)), ("B", (150, 215), (270, 215)), ("C", (730, 160), (610, 160))]
+    elif any(k in q_txt for k in ["ict", "comp", "hard", "input", "output", "device"]):
+        d.rounded_rectangle([190, 45, 460, 215], radius=12, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
+        d.rectangle([208, 62, 442, 195], fill=(56, 189, 248))
+        d.rounded_rectangle([510, 45, 645, 265], radius=10, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
+        d.rounded_rectangle([190, 245, 460, 285], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
+        pts = [("A", (110, 125), (190, 125)), ("B", (730, 155), (645, 155)), ("C", (110, 265), (190, 265))]
+    elif any(k in q_txt for k in ["cell", "plant", "leaf", "photo", "organel", "bio"]):
+        d.rectangle([250, 45, 630, 285], fill=(187, 247, 208), outline=(20, 83, 45), width=6)
+        d.ellipse([365, 105, 515, 235], fill=(186, 230, 253), outline=(2, 132, 199), width=3)
+        d.ellipse([290, 90, 355, 150], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
+        d.ellipse([530, 190, 595, 240], fill=(21, 128, 61), outline=(20, 83, 45), width=2)
+        pts = [("A", (150, 120), (290, 120)), ("B", (730, 170), (515, 170)), ("C", (730, 225), (595, 220))]
+    elif any(k in q_txt for k in ["heart", "blood", "circul", "lung", "resp", "digest"]):
+        d.ellipse([290, 55, 590, 285], fill=(254, 202, 202), outline=(185, 28, 28), width=6)
+        d.line([(440, 55), (440, 285)], fill=(153, 27, 27), width=5)
+        d.line([(290, 170), (590, 170)], fill=(153, 27, 27), width=4)
+        pts = [("A", (160, 115), (340, 115)), ("B", (720, 115), (540, 115)), ("C", (720, 235), (530, 235))]
     else:
-        d.polygon([(450, 85), (270, 335), (630, 335)], outline=(30, 58, 138), fill=(219, 234, 254), width=5)
-        d.line([(450, 85), (450, 335)], fill=(220, 38, 38), width=4)
-        d.ellipse([160, 160, 206, 206], fill=(220, 38, 38))
-        d.text((175, 170), "X", fill=(255, 255, 255), font=font_lg)
-        d.line([(206, 183), (365, 195)], fill=(220, 38, 38), width=4)
-        d.ellipse([690, 190, 736, 236], fill=(220, 38, 38))
-        d.text((705, 200), "Y", fill=(255, 255, 255), font=font_lg)
-        d.line([(690, 213), (450, 213)], fill=(220, 38, 38), width=4)
-        d.ellipse([690, 290, 736, 336], fill=(220, 38, 38))
-        d.text((705, 300), "Z", fill=(255, 255, 255), font=font_lg)
-        d.line([(690, 313), (610, 313)], fill=(220, 38, 38), width=4)
+        d.polygon([(330, 285), (550, 285), (480, 125), (400, 125)], fill=(186, 230, 253), outline=(15, 23, 42), width=4)
+        d.rectangle([400, 55, 480, 125], fill=(224, 242, 254), outline=(15, 23, 42), width=4)
+        d.line([(440, 35), (440, 240)], fill=(220, 38, 38), width=4)
+        pts = [("A", (180, 85), (400, 85)), ("B", (710, 140), (440, 140)), ("C", (710, 235), (525, 235))]
 
-    d.text((28, 395), "Study the labeled diagram above carefully and answer the sub-questions.", fill=(30, 41, 59), font=font_md)
+    for lbl, (lx, ly), (tx, ty) in pts:
+        d.line([(lx, ly), (tx, ty)], fill=(220, 38, 38), width=4)
+        d.ellipse([lx - 20, ly - 20, lx + 20, ly + 20], fill=(220, 38, 38))
+        d.text((lx - 8, ly - 12), lbl, fill=(255, 255, 255), font=font_lg)
+    d.text((25, 310), f"Fig: {specific_topic_txt[:55].title()}", fill=(15, 23, 42), font=font_md)
     return img
 
 def img_to_b64(uploaded_file):
@@ -368,7 +333,7 @@ def grade_single_paper(b64_img, idx_num, subject_s, max_marks, scheme_txt, count
     prompt = f"""
     You are an expert examiner for {st.session_state.school_name} ({country}) marking a {level} exam paper for {subject_s} (Out of {max_marks} marks).
     Answer Key: {scheme_txt if scheme_txt else f"Use standard {country} {level} curriculum answers."}
-    Read the student's name (if unreadable, use "Student {idx_num}"), mark every question, calculate raw score out of {max_marks} and percentage (0-100), extract written answers summary, check if copied word-for-word from textbook ("Textbook/AI Copy" or "Original"), identify weak topic, and write a 2-sentence remark.
+    Read the student's name (if unreadable, use "Student {idx_num}"), mark every question accurately, calculate raw score out of {max_marks} and percentage (0-100), extract written answers summary, check if copied word-for-word from textbook ("Textbook/AI Copy" or "Original"), identify weak topic, and write a 2-sentence remark.
     Return ONLY valid JSON:
     {{"student_name": "Name", "raw_score": 35, "max_marks": {max_marks}, "percentage": 70, "answers_fingerprint": "Q1=45...", "textbook_copy_flag": "Original", "weakness_detected": "Struggles with...", "report_remark": "Good effort..."}}
     """
@@ -376,7 +341,7 @@ def grade_single_paper(b64_img, idx_num, subject_s, max_marks, scheme_txt, count
         try:
             res = client.chat.completions.create(
                 model=m_id,
-                                messages=[{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_img}"}}]}],
+                messages=[{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_img}"}}]}],
                 temperature=0.2, max_tokens=900
             )
             return parse_json_clean(res.choices[0].message.content)
@@ -388,223 +353,9 @@ def detect_peer_copying(results_list):
     if len(results_list) < 2:
         return results_list
     roster_txt = "\n".join([f"- {r['Student Name']} ({r['Percentage (%)']}%): {r['_fp']}" for r in results_list])
-    check_prompt = f"Compare these students' exam answers to detect copying from each other:\n{roster_txt}\nReturn ONLY valid JSON mapping Student Name to 'Clean (Original)' or '⚠️ COPIED WITH [Name]':\n{{\"Student A\": \"Clean (Original)\"}}"
-    try:
-        cr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": check_prompt}], temperature=0.1, max_tokens=800)
-        flags = parse_json_clean(cr.choices[0].message.content)
-        for r in results_list:
-            r["Anti-Cheating Status"] = f"{flags.get(r['Student Name'], 'Clean (Original)')} | {r['_tb']}"
-    except Exception:
-        for r in results_list:
-            r["Anti-Cheating Status"] = r["_tb"]
-    return results_list
-
-c1, c2, c3 = st.columns(3)
-with c1:
-    country = st.selectbox("🌍 Nchi:", ["🇰🇪 Kenya (CBC / KCSE / Uni)", "🇺🇬 Uganda (UNEB / Uni)", "🇹🇿 Tanzania (NECTA / Uni)", "🇳🇬 Nigeria (WAEC / Uni)", "🇿🇦 South Africa (CAPS)", "🇬🇧 UK (GCSE / Uni)", "🇺🇸 USA (GPA)", "🇨🇳 China (Gaokao)", "🇮🇳 India (CBSE)", "🇨🇦 Canada (Levels 1-4)"])
-with c2:
-    edu_level = st.selectbox("🎓 Ngazi ya Elimu:", ["1. Primary School", "2. Junior Secondary", "3. High School", "4. TVET / College", "5. University"])
-with c3:
-    class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 4 / TVET Year 1")
-
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Exam & Practicals", "📸 2. Auto-Mark & Copy Check", "📊 3. Principal Analytics, Report Card & SMS", "🗂️ 4. Matokeo Yangu", "👨‍🎓 5. Student Profiles"])
-def draw_exam_diagram(board_title, subject_txt, topic_txt):
-    img = Image.new("RGB", (880, 360), (255, 255, 255))
-    d = ImageDraw.Draw(img)
-    try:
-        font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-        font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
-    except Exception:
-        font_lg = ImageFont.load_default()
-        font_md = ImageFont.load_default()
-
-    q_txt = (subject_txt + " " + topic_txt).lower()
-    if any(k in q_txt for k in ["neur", "nerv", "coord", "sens", "brain"]):
-        d.ellipse([140, 115, 230, 205], fill=(241, 245, 249), outline=(15, 23, 42), width=3)
-        d.ellipse([172, 147, 198, 173], fill=(15, 23, 42))
-        d.line([(230, 160), (640, 160)], fill=(15, 23, 42), width=4)
-        for bx in range(255, 620, 95):
-                    
-            d.rounded_rectangle([bx, 144, bx + 75, 176], radius=12, fill=(226, 232, 240), outline=(15, 23, 42), width=3)
-        d.line([(640, 160), (710, 115)], fill=(15, 23, 42), width=3)
-        d.line([(640, 160), (710, 205)], fill=(15, 23, 42), width=3)
-        d.text((718, 150), "Effector dendrites", fill=(15, 23, 42), font=font_md)
-        pts = [("A", (445, 255), (445, 160)), ("B", (385, 70), (395, 144))]
-    elif any(k in q_txt for k in ["bone", "skel", "vert", "locom", "support"]):
-        d.rectangle([185, 70, 215, 230], fill=(254, 243, 199), outline=(120, 53, 15), width=3)
-        d.ellipse([155, 220, 245, 275], fill=(253, 230, 138), outline=(120, 53, 15), width=3)
-        d.text((145, 290), "Anterior view of bone A", fill=(15, 23, 42), font=font_md)
-        d.polygon([(380, 140), (490, 115), (510, 185), (395, 205)], fill=(254, 243, 199), outline=(120, 53, 15), width=3)
-        d.text((375, 290), "Dorsal lateral view of Bone B", fill=(15, 23, 42), font=font_md)
-        d.rectangle([665, 85, 705, 265], fill=(254, 243, 199), outline=(120, 53, 15), width=3)
-        d.ellipse([645, 65, 725, 105], fill=(253, 230, 138), outline=(120, 53, 15), width=3)
-        d.text((625, 290), "Anterior view of bone C", fill=(15, 23, 42), font=font_md)
-        pts = []
-    elif any(k in q_txt for k in ["ict", "comp", "hard", "net", "tech"]):
-        d.rounded_rectangle([190, 65, 460, 235], radius=12, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
-        d.rectangle([208, 82, 442, 215], fill=(56, 189, 248))
-        d.rounded_rectangle([510, 65, 645, 285], radius=10, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
-        d.rounded_rectangle([190, 265, 460, 305], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
-        pts = [("A", (110, 145), (190, 145)), ("B", (730, 175), (645, 175)), ("C", (110, 285), (190, 285))]
-    else:
-        d.rectangle([380, 110, 500, 265], fill=(224, 242, 254), outline=(15, 23, 42), width=4)
-        d.rectangle([395, 85, 485, 110], fill=(148, 163, 184), outline=(15, 23, 42), width=3)
-        d.line([(420, 45), (420, 175)], fill=(15, 23, 42), width=4)
-        d.line([(460, 45), (460, 135)], fill=(15, 23, 42), width=4)
-        pts = [("A", (280, 75), (420, 75)), ("B", (600, 190), (500, 190))]
-
-    for lbl, (lx, ly), (tx, ty) in pts:
-        d.line([(lx, ly), (tx, ty)], fill=(15, 23, 42), width=3)
-        d.text((lx - 14, ly - 12), lbl, fill=(15, 23, 42), font=font_lg)
-    return img
-with tab1:
-    st.subheader("📝 Global & National Exam Generator (KNEC TVET, KCSE, CBC, UNEB, NECTA, WAEC...)")
     
-    ex_c1, ex_c2 = st.columns(2)
-    with ex_c1:
-        custom_exam_name = st.text_input("🏆 Jina la Mtihani:", value="END OF TERM / MODULE EXAMINATION")
-    with ex_c2:
-        exam_format_choice = st.selectbox("🏛️ Chagua Mfumo / Baraza la Mtihani:", [
-            f"AUTO-CURRICULUM ({country} — Fuata Mtaala & Mpangilio Halisi wa Nchi Hii)",
-            "KNEC TVET / Diploma / Certificate (Section A: 40 Marks, Section B: 60 Marks)",
-            "CDACC / CBET Competency Assessment (Written + Practical Performance Tasks)",
-            "KCSE High School — Paper 1 (80 Marks • Short Structured Questions)",
-            "KCSE High School — Paper 2 (80 Marks • Section A Structured + Section B Essays/Data)",
-            "KCSE / College — Paper 3 PRACTICAL EXAM (Lab/Workshop Apparatus & Observation Table • 40 Marks)",
-            "KCSE English 101/3 (Imaginative Composition & Set Books: The Samaritan, Silent Song, Parliament of Owls)",
-            "KCSE Kiswahili 102/3 Fasihi (Ushairi, Nguu za Jadi, Bembea ya Maisha, Mapambazuko ya Machweo)",
-            "CBC Primary / Junior School — KPSEA / KJSEA (Competency-Based Tasks & Scenarios)",
-            "University Senate Examination (Question 1 Compulsory 30 Marks + Section B Choose 2 of 3)"
-        ])
-
-    ex_c3, ex_c4, ex_c5 = st.columns(3)
-    with ex_c3:
-        gen_subj = st.text_input("📘 Somo / Course Unit:", value="ICT / Computer Applications", key="g_sub")
-    with ex_c4:
-        paper_code = st.text_input("🔢 Unit / Subject Code:", value="ICT-101")
-    with ex_c5:
-        exam_duration = st.text_input("⏱️ Muda (Duration):", value="2 HOURS")
-
-    gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="1. Computer Hardware & Software\n2. Operating Systems\n3. Word Processing & Spreadsheets", height=85)
-
-    opt1, opt2, opt3 = st.columns(3)
-    with opt1:
-        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 4, 25, 10)
-    with opt2:
-        include_diagram = st.checkbox("🖼️ Weka Mchoro / Setup Kwenye Mtihani", value=True)
-    with opt3:
-        diag_q_num = st.number_input("📍 Mchoro Ukae Swali Namba:", min_value=1, max_value=25, value=3)
-
-    students_db = get_students(st.session_state.login_id)
-    stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
-    selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi (au General):", stu_options)
-
-    b_col1, b_col2 = st.columns(2)
-    gen_single_btn = b_col1.button("✨ Tengeneza Mtihani Kulingana na Mada Zangu", use_container_width=True)
-    gen_auto_btn = b_col2.button(f"⚡ AUTO-GENERATE DARASA ZIMA ({len(students_db)} Students)", use_container_width=True)
-
-    if gen_single_btn or gen_auto_btn:
-        target_q = min(int(diag_q_num), int(gen_q_count))
-        max_sc = "100" if ("TVET" in exam_format_choice or "University" in exam_format_choice or "CDACC" in exam_format_choice) else ("40" if "PRACTICAL" in exam_format_choice else "80")
-
-        country_blueprints = {
-            "Kenya": "Follow official KNEC / KICD (CBC, KCSE, or TVET) exam structure, Kenyan context/examples, and KNEC marking rubrics.",
-            "Uganda": "Follow official UNEB (PLE, UCE, or UACE) exam format with Section A (Short/Objective) and Section B (Structured/Analytical) and Ugandan context.",
-            "Tanzania": "Follow official NECTA (PSLE, CSEE, or ACSEE) exam structure divided into Sehemu A, Sehemu B, and Sehemu C (in Kiswahili if Kiswahili/Civics/History, or English for Science/Math).",
-            "Nigeria": "Follow official WAEC / NECO (WASSCE) exam structure with Paper 1 (Objective A-D) and Paper 2 (Theory/Essay) using Nigerian/West African context.",
-            "South Africa": "Follow official DBE (CAPS / NSC) exam paper format with Question 1 Multiple Choice followed by structured data-response questions.",
-            "UK": "Follow official UK GCSE / A-Level (AQA/Edexcel) structure with command words (State, Describe, Explain, Evaluate [6 marks]) and level-based mark schemes.",
-            "USA": "Follow official USA Common Core / AP exam format with Part I Multiple Choice and Part II Free-Response Questions (FRQ).",
-            "China": "Follow official China National Curriculum / Gaokao style with Section I Multiple Choice (选择题) and Section II Analytical Problem Solving (解答题).",
-            "India": "Follow official CBSE / ICSE board pattern: Section A (MCQs & Assertion-Reasoning), Section B (Short Answer), Section C (Long Answer), Section D (Case-Study based).",
-            "Canada": "Follow official Canadian Provincial Curriculum assessment structure covering Knowledge/Understanding, Thinking, Communication, and Application."
-        }
-        c_key = next((k for k in country_blueprints if k in country), "Kenya")
-        selected_blueprint = country_blueprints[c_key]
-
-        diag_rule = f"Write Questions 1 through {target_q - 1} first. Immediately BEFORE Question {target_q}, put `[[DIAGRAM_HERE]]` on its own line, then write Question {target_q} asking students to identify labeled parts (A, B, C), state their functions/uses, and explain practical applications based on the topics covered." if include_diagram else ""
-
-        exam_prompt = f"""
-        You are a Senior National Examiner setting an official examination for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by **{st.session_state.full_name}**.
-        Exam Title: **{custom_exam_name}** | Format/Board: **{exam_format_choice}**
-        Subject / Course Unit: **{gen_subj}** ({paper_code}) | Duration: **{exam_duration}**
-        NATIONAL CURRICULUM STANDARD: {selected_blueprint}
-        TOPICS COVERED BY TEACHER (Set ALL questions strictly from these topics):
-        {gen_topic}
-
-        STRICT FORMATTING RULES:
-        1. Do NOT print the top name/school header (the app renders the official exam header box automatically). Start directly from the first Section or Question 1!
-        2. Strictly follow the selected format **{exam_format_choice}** and the **{c_key}** curriculum standard above.
-        3. Include dotted answer lines (`................................................................................`) where candidates write answers, and show exact marks at the right margin like `(2 marks)` or `(4 marks)`.
-        4. {diag_rule}
-        5. Total Questions: {gen_q_count}. At the very bottom after `---`, provide a detailed **OFFICIAL MARKING SCHEME** with clear point-by-point mark allocation.
-        """
-        with st.spinner(f"AI inatunga mtihani wa {gen_subj} ({c_key} Standard)..."):
-            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2600)
-            st.session_state.generated_exam_txt = er.choices[0].message.content
-            st.session_state.last_scheme = er.choices[0].message.content
-            st.session_state.has_diag = include_diagram
-            st.session_state.active_board = exam_format_choice.split("(")[0].strip()
-            st.session_state.diag_q_saved = target_q
-            st.session_state.saved_max_sc = max_sc
-            st.session_state.auto_batch_mode = gen_auto_btn
-            if gen_auto_btn:
-                st.success(f"⚡ AUTOMATION KAMILI! Karatasi {max(1, len(students_db))} za wanafunzi wote zimezalishwa!")
-
-    if "generated_exam_txt" in st.session_state:
-        c_name_val = "____________________________________"
-        c_idx_val = "__________________"
-        if "General" not in selected_stu_label:
-            idx_s = stu_options.index(selected_stu_label) - 1
-            s_rec = students_db[idx_s]
-            c_name_val = s_rec[2]
-            c_idx_val = s_rec[1]
-
-        max_s_disp = st.session_state.get("saved_max_sc", "100")
-        st.markdown(f"""
-        <div style="background:#FFFFFF; color:#000000; padding:22px; border:2px solid #000000; border-radius:6px; font-family:'Times New Roman', Times, serif;">
-            <p style="margin:0; font-size:14px;"><b>CANDIDATE NAME:</b> {c_name_val} &nbsp;&nbsp;&nbsp; <b>ADM / INDEX NO:</b> {c_idx_val} &nbsp;&nbsp;&nbsp; <b>CLASS:</b> {class_name}</p>
-            <p style="margin:6px 0 12px 0; font-size:14px;"><b>DATE:</b> ______________ &nbsp;&nbsp; <b>SIGNATURE:</b> ______________ &nbsp;&nbsp; <b>TIME:</b> {exam_duration}</p>
-            <h3 style="text-align:center; color:#000000 !important; text-shadow:none !important; margin:6px 0;">{st.session_state.school_name.upper()}</h3>
-            <p style="text-align:center; margin:0; font-weight:bold;">{custom_exam_name.upper()} — {st.session_state.get('active_board', '')}</p>
-            <p style="text-align:center; margin:4px 0 10px 0;"><b>UNIT / SUBJECT:</b> {paper_code} — {gen_subj.upper()} &nbsp;|&nbsp; <b>EXAMINER:</b> {st.session_state.full_name}</p>
-            <table style="width:100%; border-collapse:collapse; color:#000000; font-size:13px;" border="1">
-                <tr><th colspan="3" style="padding:5px; text-align:center;">FOR EXAMINERS USE ONLY</th></tr>
-                <tr><th style="padding:5px;">QUESTIONS</th><th style="padding:5px;">MAX. SCORE</th><th style="padding:5px;">CANDIDATE'S SCORE</th></tr>
-                <tr><td style="padding:6px; text-align:center;">1 – {gen_q_count}</td><td style="padding:6px; text-align:center;">{max_s_disp}</td><td style="padding:6px;"></td></tr>
-            </table>
-        </div>
-        """, unsafe_allow_html=True)
-
-        exam_body = st.session_state.generated_exam_txt
-        q_num_disp = st.session_state.get("diag_q_saved", 3)
-        if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
-            part_before, part_after = exam_body.split("[[DIAGRAM_HERE]]", 1)
-            st.markdown(part_before)
-            st.image(draw_exam_diagram(st.session_state.get("active_board", ""), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
-            
-            st.markdown(part_after)
-        else:
-            if st.session_state.get("has_diag"):
-                st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
-            st.markdown(exam_body.replace("[[DIAGRAM_HERE]]", ""))
-        clean_q_html = exam_body.split("---")[0].replace("[[DIAGRAM_HERE]]", f"[DIAGRAM FOR QUESTION {q_num_disp}]").replace("\n", "<br>")
-        full_doc = f"<html><head><meta charset='utf-8'></head><body style='font-family:Times New Roman,serif;padding:25px;'><h2>{st.session_state.school_name.upper()} — {custom_exam_name.upper()}</h2><p><b>Subject:</b> {paper_code} {gen_subj.upper()} | <b>Class:</b> {class_name}</p><hr>{clean_q_html}</body></html>"
-        st.download_button("🖨️ Pakua Karatasi Rasmi Tayari Ku-Print (.HTML)", data=full_doc.encode("utf-8"), file_name=f"Exam_{gen_subj}.html", mime="text/html", use_container_width=True)
-        if "General" not in selected_stu_label:
-            idx_s = stu_options.index(selected_stu_label) - 1
-            s_rec = students_db[idx_s]
-            h1, h2 = st.columns([1, 4])
-            with h1:
-                if s_rec[4]:
-                    st.image(base64.b64decode(s_rec[4]), width=95)
-            with h2:
-                st.info(f"🪪 **CANDIDATE:** {s_rec[2]} | **ADM/REG NO:** {s_rec[1]} | **CLASS:** {s_rec[3]}")
-
-        exam_body = st.session_state.generated_exam_txt
-        q_num_disp = st.session_state.get("diag_q_saved", 2)
 with tab2:
-    st.subheader("📸 Sahihisha Picha (Hadi 50) + Gundua Waliocopy (Levis vs James) au Kitabuni")
+    st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
     sc1, sc2 = st.columns(2)
     with sc1:
         exam_subject = st.text_input("📘 Somo:", value="Biology / ICT", key="m_sub")
@@ -640,8 +391,8 @@ with tab2:
         res_df = pd.DataFrame(clean_rows).sort_values(by="Percentage (%)", ascending=False).reset_index(drop=True)
         res_df.insert(0, "Rank", res_df.index + 1)
         st.session_state.photo_graded_df = res_df
-        save_exam_record(st.session_state.login_id, f"[{country.split()[0]}] {class_name} - {exam_subject}", res_df)
-        st.success("✅ Zimesahihishwa na kukaguliwa wizi wa mtihani!")
+        save_exam_record(st.session_state.login_id, f"📊 [RESULTS] {class_name} - {exam_subject}", res_df)
+        st.success("✅ Zimesahihishwa, zikapangwa nafasi, na kuhifadhiwa!")
 
     if "photo_graded_df" in st.session_state:
         gdf = st.session_state.photo_graded_df
@@ -679,7 +430,7 @@ with tab3:
         st.bar_chart(subj_avgs)
 
         st.markdown("---")
-        st.markdown("#### 📄 Official Printable Report Card + Parent SMS + CBC/KUCCPS Career Advisor")
+        st.markdown("#### 📄 Official Printable Report Card + Parent SMS + Career Advisor")
         sel_rep_stu = st.selectbox("👤 Chagua Mwanafunzi wa Kutengenezea Report Card & SMS ya Mzazi:", calc_df["Student Name"].tolist())
         if st.button(f"✨ Tengeneza Official Report Card, Parent SMS & Career Advice kwa {sel_rep_stu}", use_container_width=True):
             s_data = calc_df[calc_df["Student Name"] == sel_rep_stu].iloc[0].to_dict()
@@ -688,11 +439,11 @@ with tab3:
             Student Record: {s_data}. Class Size: {len(calc_df)}.
             Generate 3 clear sections:
             1. **OFFICIAL STUDENT REPORT CARD:** Include Index No, Class Teacher's Remark, Principal's Remark, and subjects to improve.
-            2. **PARENT SMS / WHATSAPP ALERT (Zeraki SMS Style):** A short, polite 160-character SMS to the parent showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank, and a brief note.
-            3. **CBC PATHWAY / KUCCPS UNIVERSITY & TVET CAREER GUIDANCE:** Recommend the top 3 career paths/degree/diploma courses they qualify for!
+            2. **PARENT SMS / WHATSAPP ALERT:** A short, polite 160-character SMS to the parent showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank, and a brief note.
+            3. **NATIONAL UNIVERSITY & TVET CAREER GUIDANCE ({active_c_key}):** Recommend the top 3 career paths/degree/diploma courses they qualify for!
             """
             with st.spinner("AI inaandaa Report Card, SMS ya mzazi na ushauri wa kozi..."):
-                rr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": rep_prompt}], temperature=0.5, max_tokens=1400)
+                rr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": rep_prompt}], temperature=0.3, max_tokens=1400)
                 st.session_state.rep_card_out = rr.choices[0].message.content
                 st.session_state.rep_stu_name = sel_rep_stu
 
@@ -703,22 +454,26 @@ with tab3:
 
     st.markdown("---")
     if st.button("🧠 Tambua Udhaifu wa Darasa Zima & Tengeneza Kazi ya Ziada (Remedial Homework)", use_container_width=True):
-        diag_prompt = f"As an educational coach for {st.session_state.full_name} at {st.session_state.school_name} ({country}, {edu_level}), analyze these scores:\n{edited_df.to_string(index=False)}\nGive: 1. Weakness Diagnosis 2. Teacher Advice 3. 6-question Remedial Homework with answers."
+        diag_prompt = f"As an educational coach for {st.session_state.full_name} at {st.session_state.school_name} ({country}, {edu_level}), analyze these scores:\n{edited_df.to_string(index=False)}\nGive: 1. Weakness Diagnosis 2. Teacher Advice 3. 6-question Remedial Homework with verified answers."
         with st.spinner("AI inachambua..."):
-            dr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": diag_prompt}], temperature=0.6, max_tokens=1600)
+            dr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": diag_prompt}], temperature=0.3, max_tokens=1600)
             st.session_state.remedial_output = dr.choices[0].message.content
     if "remedial_output" in st.session_state:
         st.markdown(st.session_state.remedial_output)
 
 with tab4:
-    st.subheader(f"🗂️ Matokeo Yaliyohifadhiwa ({st.session_state.school_name})")
+    st.subheader(f"🗂️ Mitihani & Matokeo Yaliyohifadhiwa ({st.session_state.school_name})")
     my_exams = get_teacher_exams(st.session_state.login_id)
     if not my_exams:
-        st.info("Bado hujahifadhi matokeo.")
+        st.info("Bado hujahifadhi mitihani wala matokeo.")
     else:
         for ex_id, ex_title, ex_json in my_exams:
             with st.expander(f"📄 {ex_title} (#{ex_id})"):
-                st.dataframe(pd.read_json(io.StringIO(ex_json)), use_container_width=True)
+                df_saved = pd.read_json(io.StringIO(ex_json))
+                if "Exam_Paper" in df_saved.columns:
+                    st.markdown(df_saved.iloc[0]["Exam_Paper"])
+                else:
+                    st.dataframe(df_saved, use_container_width=True)
                 if st.button(f"🗑️ Futa '{ex_title}'", key=f"del_{ex_id}"):
                     delete_teacher_exam(ex_id, st.session_state.login_id)
                     st.rerun()
@@ -729,7 +484,7 @@ with tab5:
     all_stus = get_students(st.session_state.login_id)
     next_seq = f"{len(all_stus) + 1:03d}"
 
-    sc_code, sc_a, sc_b, sc_c = st.columns([2, 2, 2, 2])
+    sc_code, sc_a, sc_b, sc_c = st.columns(4)
     with sc_code:
         school_code = st.text_input("🏛️ School Exam / KNEC Code:", value="20401105")
     with sc_a:
@@ -748,7 +503,6 @@ with tab5:
             st.rerun()
         else:
             st.warning("⚠️ Weka Jina la Mwanafunzi.")
-
     st.markdown("---")
     if all_stus:
         st.write(f"Orodha ya Wanafunzi ({len(all_stus)}):")
@@ -764,5 +518,97 @@ with tab5:
         st.session_state.avatar_b64 = b64_n
         st.rerun()
 
-        
-                                                                        
+with tab6:
+    st.subheader(f"🎙️ AI Voice & Step-by-Step Assistant — Karibu {st.session_state.full_name}")
+    st.caption("Chagua lugha yako unayoelewa, gusa maikrofoni uzungumze hatua kwa hatua, na AI itakujibu kwa sauti na maandishi.")
+
+    if "voice_chat_history" not in st.session_state:
+        st.session_state.voice_chat_history = []
+
+    lang_map = {
+        "🇰🇪🇹🇿 Kiswahili": ("sw", "sw-KE"),
+        "🌍 English (Kenya / UK / USA / Nigeria / SA)": ("en", "en-GB"),
+        "🇺🇬 Luganda (Uganda)": ("en", "en-UG"),
+        "🇳🇬 Hausa (Nigeria)": ("ha", "ha-NG"),
+        "🇳🇬 Yorùbá (Nigeria)": ("yo", "yo-NG"),
+        "🇳🇬 Igbo (Nigeria)": ("ig", "ig-NG"),
+        "🇿🇦 isiZulu (South Africa)": ("zu", "zu-ZA"),
+        "🇿🇦 Afrikaans (South Africa)": ("af", "af-ZA"),
+        "🇨🇦 Français (French — Canada / West Africa)": ("fr", "fr-FR"),
+        "🇨🇳 普通话 (Mandarin Chinese — China)": ("zh", "zh-CN"),
+        "🇮🇳 हिन्दी (Hindi — India)": ("hi", "hi-IN"),
+        "🇸🇦 العربية (Arabic)": ("ar", "ar-SA"),
+        "🇪🇸 Español (Spanish)": ("es", "es-ES")
+    }
+
+    v_top1, v_top2 = st.columns([3, 1])
+    with v_top1:
+        selected_lang_label = st.selectbox("🗣️ Chagua Lugha Yako (Select Your Language):", list(lang_map.keys()))
+    with v_top2:
+        st.write("")
+        if st.button("🗑️ Futa Mazungumzo", use_container_width=True):
+            st.session_state.voice_chat_history = []
+            st.rerun()
+
+    whisper_iso, tts_locale = lang_map[selected_lang_label]
+    audio_clip = st.audio_input(f"🎤 Gusa hapa uzungumze kwa {selected_lang_label}:")
+    typed_msg = st.chat_input(f"Au andika ujumbe wako hapa ({selected_lang_label})...")
+    user_spoken_text = None
+
+    if audio_clip is not None:
+        audio_bytes = audio_clip.getvalue()
+        if st.session_state.get("last_audio_len") != len(audio_bytes):
+            st.session_state.last_audio_len = len(audio_bytes)
+            with st.spinner("🎧 AI inasikiliza sauti yako..."):
+                try:
+                    trans = client.audio.transcriptions.create(
+                        file=("teacher_voice.wav", audio_bytes),
+                        model="whisper-large-v3-turbo",
+                        language=whisper_iso,
+                        response_format="json"
+                    )
+                    heard = trans.text.strip() if hasattr(trans, "text") else ""
+                    if len(heard) < 2:
+                        st.warning("🔇 Sijasikia vizuri ulichosema. Tafadhali sogea karibu na maikrofoni na urudie.")
+                    else:
+                        user_spoken_text = heard
+                except Exception:
+                    st.warning("🔇 Sijasikia vizuri au sauti haikufika. Tafadhali jaribu tena.")
+
+    if typed_msg:
+        user_spoken_text = typed_msg.strip()
+
+    if user_spoken_text:
+        st.session_state.voice_chat_history.append({"role": "user", "content": user_spoken_text})
+        sys_voice_prompt = f"""
+        You are the personal AI Teaching Co-Pilot for **{st.session_state.full_name}** at **{st.session_state.school_name}** ({country} — {edu_level}, Class: {class_name}, Dept: {st.session_state.department}).
+        PREFERRED LANGUAGE: **{selected_lang_label}**
+        STRICT RULES:
+        1. ALWAYS respond fluently in **{selected_lang_label}** (or match the exact language the teacher spoke) so the teacher understands 100%.
+        2. Address {st.session_state.full_name} respectfully and remember everything discussed earlier in this session so you help step-by-step.
+        3. HONESTY RULE: If the audio/message is unclear, say clearly in {selected_lang_label} that you did not hear clearly ("Sijasikia vizuri, tafadhali rudia"). If you do not know a specific fact with certainty, say clearly that you do not know ("Sijui kwa uhakika kuhusu hilo") — NEVER guess or invent facts.
+        4. Keep answers clear, practical, and ready to use in class.
+        """
+        msgs = [{"role": "system", "content": sys_voice_prompt}] + st.session_state.voice_chat_history[-10:]
+        with st.spinner("🧠 AI inafikiri na kuandaa jibu lako..."):
+            vr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=msgs, temperature=0.2, max_tokens=1500)
+            ai_reply = vr.choices[0].message.content
+            st.session_state.voice_chat_history.append({"role": "assistant", "content": ai_reply})
+
+            clean_tts = re.sub(r"[*#`_]", "", ai_reply)[:450].replace('"', '').replace("'", "").replace("\n", " ")
+            st.components.v1.html(f"""
+            <script>
+            if ('speechSynthesis' in window) {{
+                window.speechSynthesis.cancel();
+                var msg = new SpeechSynthesisUtterance("{clean_tts}");
+                msg.lang = "{tts_locale}";
+                msg.rate = 0.98;
+                window.speechSynthesis.speak(msg);
+            }}
+            </script>
+            """, height=0)
+
+    for m in st.session_state.voice_chat_history:
+        with st.chat_message(m["role"], avatar="👨‍🏫" if m["role"] == "user" else "🤖"):
+            st.markdown(m["content"])
+                 
