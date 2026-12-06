@@ -423,7 +423,8 @@ def draw_exam_diagram(board_title, subject_txt, topic_txt):
         d.ellipse([140, 115, 230, 205], fill=(241, 245, 249), outline=(15, 23, 42), width=3)
         d.ellipse([172, 147, 198, 173], fill=(15, 23, 42))
         d.line([(230, 160), (640, 160)], fill=(15, 23, 42), width=4)
-        for bx in:
+        for bx in range(255, 620, 95):
+                    
             d.rounded_rectangle([bx, 144, bx + 75, 176], radius=12, fill=(226, 232, 240), outline=(15, 23, 42), width=3)
         d.line([(640, 160), (710, 115)], fill=(15, 23, 42), width=3)
         d.line([(640, 160), (710, 205)], fill=(15, 23, 42), width=3)
