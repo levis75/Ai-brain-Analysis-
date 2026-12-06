@@ -439,13 +439,6 @@ with tab1:
         ]
     }
     active_c_key = next((k for k in country_formats if k in country), "Kenya")
-c1, c2, c3 = st.columns(3)
-with c1:
-    country = st.selectbox("🌍 Nchi:", ["🇰🇪 Kenya (CBC / KCSE / Uni)", "🇺🇬 Uganda (UNEB / Uni)", "🇹🇿 Tanzania (NECTA / Uni)", "🇳🇬 Nigeria (WAEC / Uni)", "🇿🇦 South Africa (CAPS)", "🇬🇧 UK (GCSE / Uni)", "🇺🇸 USA (GPA)", "🇨🇳 China (Gaokao)", "🇮🇳 India (CBSE)", "🇨🇦 Canada (Levels 1-4)"])
-with c2:
-    edu_level = st.selectbox("🎓 Ngazi ya Elimu:", ["1. Primary School", "2. Junior Secondary", "3. High School", "4. TVET / College", "5. University"])
-with c3:
-    class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 4 / TVET Year 1")
     with ex_c4:
         paper_code = st.text_input("🔢 Unit / Subject Code:", value="ICT-101")
     with ex_c5:
