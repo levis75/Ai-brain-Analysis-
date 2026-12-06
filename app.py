@@ -581,7 +581,8 @@ with tab1:
         if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
             part_before, part_after = exam_body.split("[[DIAGRAM_HERE]]", 1)
             st.markdown(part_before)
-            st.image(draw_exam_diagram(st.session_state.get("active_board", exam_board), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
+            st.image(draw_exam_diagram(st.session_state.get("active_board", ""), gen_subj, gen_topic), caption=f"Fig. 1 (Question {q_num_disp}): Study the diagram above carefully.", use_container_width=True)
+            
             st.markdown(part_after)
         else:
             if st.session_state.get("has_diag"):
