@@ -439,11 +439,13 @@ with tab1:
         ]
     }
     active_c_key = next((k for k in country_formats if k in country), "Kenya")
+    ex_c3, ex_c4, ex_c5 = st.columns(3)
+    with ex_c3:
+        gen_subj = st.text_input("📘 Somo / Course Unit:", value="ICT / Computer Applications", key="g_sub")
     with ex_c4:
         paper_code = st.text_input("🔢 Unit / Subject Code:", value="ICT-101")
     with ex_c5:
         exam_duration = st.text_input("⏱️ Muda (Duration):", value="2 HOURS")
-
     gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="1. Computer Hardware & Input/Output Devices\n2. Local Area Networking & Topologies\n3. CPU Architecture & Operating Systems", height=85)
 
     text_only_subjects = ["eng", "kisw", "comp", "insha", "fasihi", "lit", "hist", "cre", "ire", "bus", "econ", "law", "relig", "social"]
