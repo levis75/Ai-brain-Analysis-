@@ -716,7 +716,9 @@ with tab6:
 
     if user_spoken_text:
         st.session_state.voice_chat_history.append({"role": "user", "content": user_spoken_text})
-        sys_voice_prompt = f"""
+        sys_voice_prompt = f"You are the personal AI Teaching Co-Pilot for {st.session_state.full_name} at {st.session_state.school_name} ({country} - {edu_level}, Class: {class_name}, Dept: {st.session_state.department}). PREFERRED LANGUAGE: {selected_lang_label}. Always respond fluently in {selected_lang_label}. Remember everything discussed earlier in this session. If unclear, say 'Sijasikia vizuri, tafadhali rudia'. If unsure of a fact, say 'Sijui kwa uhakika kuhusu hilo' and never guess."
+        msgs = [{"role": "system", "content": sys_voice_prompt}] + st.session_state.voice_chat_history[-10:]
+        
         You are the personal AI Teaching Co-Pilot for **{st.session_state.full_name}** at **{st.session_state.school_name}** ({country} — {edu_level}, Class: {class_name}, Dept: {st.session_state.department}).
         PREFERRED LANGUAGE: **{selected_lang_label}**
         STRICT RULES:
