@@ -431,16 +431,13 @@ with tab1:
         ]
     }
     active_c_key = next((k for k in country_formats if k in country), "Kenya")
-
-    ex_c1, ex_c2 = st.columns(2)
-    with ex_c1:
-        custom_exam_name = st.text_input("🏆 Jina la Mtihani:", value="END OF TERM / MODULE EXAMINATION")
-    with ex_c2:
-        exam_format_choice = st.selectbox(f"🏛️ Chagua Mfumo wa Mtihani ({active_c_key}):", country_formats[active_c_key])
-
-    ex_c3, ex_c4, ex_c5 = st.columns(3)
-    with ex_c3:
-        gen_subj = st.text_input("📘 Somo / Course Unit:", value="ICT / Computer Applications", key="g_sub")
+c1, c2, c3 = st.columns(3)
+with c1:
+    country = st.selectbox("🌍 Nchi:", ["🇰🇪 Kenya (CBC / KCSE / Uni)", "🇺🇬 Uganda (UNEB / Uni)", "🇹🇿 Tanzania (NECTA / Uni)", "🇳🇬 Nigeria (WAEC / Uni)", "🇿🇦 South Africa (CAPS)", "🇬🇧 UK (GCSE / Uni)", "🇺🇸 USA (GPA)", "🇨🇳 China (Gaokao)", "🇮🇳 India (CBSE)", "🇨🇦 Canada (Levels 1-4)"])
+with c2:
+    edu_level = st.selectbox("🎓 Ngazi ya Elimu:", ["1. Primary School", "2. Junior Secondary", "3. High School", "4. TVET / College", "5. University"])
+with c3:
+    class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 4 / TVET Year 1")
     with ex_c4:
         paper_code = st.text_input("🔢 Unit / Subject Code:", value="ICT-101")
     with ex_c5:
