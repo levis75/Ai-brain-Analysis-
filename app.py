@@ -410,10 +410,11 @@ with c3:
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Exam & Practicals", "📸 2. Auto-Mark & Copy Check", "📊 3. Principal Analytics, Report Card & SMS", "🗂️ 4. Matokeo Yangu", "👨‍🎓 5. Student Profiles"])
 
 with tab1:
-    st.subheader("📝 Official Colored Exam & Practical Generator (KNEC, KCSE, Paper 1, 2 & 3)")
+    st.subheader("📝 Global & National Exam Generator (KNEC TVET, KCSE, CBC, UNEB, NECTA, WAEC...)")
+    
     ex_c1, ex_c2 = st.columns(2)
     with ex_c1:
-        custom_exam_name = st.text_input("🏆 Jina la Mtihani Unalopenda:", value="END OF TERM JOINT EVALUATION EXAMINATION")
+        custom_exam_name = st.text_input("🏆 Jina la Mtihani:", value="END OF TERM / MODULE EXAMINATION")
     with ex_c2:
         exam_format_choice = st.selectbox("🏛️ Chagua Mfumo / Baraza la Mtihani:", [
             f"AUTO-CURRICULUM ({country} — Fuata Mtaala & Mpangilio Halisi wa Nchi Hii)",
@@ -490,30 +491,43 @@ with tab1:
         4. {diag_rule}
         5. Total Questions: {gen_q_count}. At the very bottom after `---`, provide a detailed **OFFICIAL MARKING SCHEME** with clear point-by-point mark allocation.
         """
-        with st.spinner(f"AI inatayarisha {paper_type}..."):
-            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2400)
+        with st.spinner(f"AI inatunga mtihani wa {gen_subj} ({c_key} Standard)..."):
+            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2600)
             st.session_state.generated_exam_txt = er.choices[0].message.content
             st.session_state.last_scheme = er.choices[0].message.content
             st.session_state.has_diag = include_diagram
-            st.session_state.active_board = exam_board
+            st.session_state.active_board = exam_format_choice.split("(")[0].strip()
             st.session_state.diag_q_saved = target_q
-            st.session_state.saved_custom_title = custom_exam_name
-            st.session_state.saved_paper_type = paper_type
-            st.session_state.saved_hex = hex_col
+            st.session_state.saved_max_sc = max_sc
+            st.session_state.auto_batch_mode = gen_auto_btn
+            if gen_auto_btn:
+                st.success(f"⚡ AUTOMATION KAMILI! Karatasi {max(1, len(students_db))} za wanafunzi wote zimezalishwa!")
 
     if "generated_exam_txt" in st.session_state:
-        c_hex = st.session_state.get("saved_hex", "#1E3A8A")
-        p_t = st.session_state.get("saved_paper_type", paper_type)
-        c_title = st.session_state.get("saved_custom_title", custom_exam_name)
+        c_name_val = "____________________________________"
+        c_idx_val = "__________________"
+        if "General" not in selected_stu_label:
+            idx_s = stu_options.index(selected_stu_label) - 1
+            s_rec = students_db[idx_s]
+            c_name_val = s_rec[2]
+            c_idx_val = s_rec[1]
+
+        max_s_disp = st.session_state.get("saved_max_sc", "100")
         st.markdown(f"""
-        <div style="background: linear-gradient(90deg, {c_hex}, #0F172A); border: 2px solid #F59E0B; border-radius: 14px; padding: 18px; margin-bottom: 14px; color: white;">
-            <h2 style="margin:0; color:#FDE68A !important; text-align:center;">🏫 {st.session_state.school_name.upper()}</h2>
-            <h3 style="margin:4px 0; color:#FFFFFF !important; text-align:center;">{c_title.upper()}</h3>
-            <p style="margin:4px 0; text-align:center; color:#BAE6FD !important;"><b>{gen_subj.upper()} • {p_t}</b></p>
-            <hr style="border-color: rgba(255,255,255,0.25);">
-            <p style="margin:0; font-size:14px;"><b>Examiner:</b> {st.session_state.full_name} &nbsp;|&nbsp; <b>Class/Level:</b> {class_name} ({edu_level}) &nbsp;|&nbsp; <b>Board:</b> {st.session_state.get('active_board', exam_board)}</p>
+        <div style="background:#FFFFFF; color:#000000; padding:22px; border:2px solid #000000; border-radius:6px; font-family:'Times New Roman', Times, serif;">
+            <p style="margin:0; font-size:14px;"><b>CANDIDATE NAME:</b> {c_name_val} &nbsp;&nbsp;&nbsp; <b>ADM / INDEX NO:</b> {c_idx_val} &nbsp;&nbsp;&nbsp; <b>CLASS:</b> {class_name}</p>
+            <p style="margin:6px 0 12px 0; font-size:14px;"><b>DATE:</b> ______________ &nbsp;&nbsp; <b>SIGNATURE:</b> ______________ &nbsp;&nbsp; <b>TIME:</b> {exam_duration}</p>
+            <h3 style="text-align:center; color:#000000 !important; text-shadow:none !important; margin:6px 0;">{st.session_state.school_name.upper()}</h3>
+            <p style="text-align:center; margin:0; font-weight:bold;">{custom_exam_name.upper()} — {st.session_state.get('active_board', '')}</p>
+            <p style="text-align:center; margin:4px 0 10px 0;"><b>UNIT / SUBJECT:</b> {paper_code} — {gen_subj.upper()} &nbsp;|&nbsp; <b>EXAMINER:</b> {st.session_state.full_name}</p>
+            <table style="width:100%; border-collapse:collapse; color:#000000; font-size:13px;" border="1">
+                <tr><th colspan="3" style="padding:5px; text-align:center;">FOR EXAMINERS USE ONLY</th></tr>
+                <tr><th style="padding:5px;">QUESTIONS</th><th style="padding:5px;">MAX. SCORE</th><th style="padding:5px;">CANDIDATE'S SCORE</th></tr>
+                <tr><td style="padding:6px; text-align:center;">1 – {gen_q_count}</td><td style="padding:6px; text-align:center;">{max_s_disp}</td><td style="padding:6px;"></td></tr>
+            </table>
         </div>
         """, unsafe_allow_html=True)
+
         exam_body = st.session_state.generated_exam_txt
         q_num_disp = st.session_state.get("diag_q_saved", 3)
         if st.session_state.get("has_diag") and "[[DIAGRAM_HERE]]" in exam_body:
