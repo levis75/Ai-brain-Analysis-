@@ -439,6 +439,12 @@ with tab1:
         ]
     }
     active_c_key = next((k for k in country_formats if k in country), "Kenya")
+    ex_c1, ex_c2 = st.columns(2)
+    with ex_c1:
+        custom_exam_name = st.text_input("🏆 Jina la Mtihani:", value="END OF TERM / MODULE EXAMINATION")
+    with ex_c2:
+        exam_format_choice = st.selectbox(f"🏛️ Chagua Mfumo wa Mtihani ({active_c_key}):", country_formats[active_c_key])
+        
     ex_c3, ex_c4, ex_c5 = st.columns(3)
     with ex_c3:
         gen_subj = st.text_input("📘 Somo / Course Unit:", value="ICT / Computer Applications", key="g_sub")
