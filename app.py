@@ -415,64 +415,80 @@ with tab1:
     with ex_c1:
         custom_exam_name = st.text_input("🏆 Jina la Mtihani Unalopenda:", value="END OF TERM JOINT EVALUATION EXAMINATION")
     with ex_c2:
-        paper_type = st.selectbox("📄 Chagua Karatasi (Paper 1, 2 au 3):", [
-            "Paper 1 — Theory / Functional Skills (80 Marks)",
-            "Paper 2 — Theory / Comprehension, Grammar & Essays (80 Marks)",
-            "Paper 3 — SCIENCE / TECHNICAL PRACTICAL EXAM (Lab Specimens & Observation Table • 40 Marks)",
-            "Paper 3 — ENGLISH 101/3 (Imaginative Composition & KCSE Set Books: The Samaritan, Silent Song, Parliament of Owls • 60 Marks)",
-            "Paper 3 — KISWAHILI 102/3 FASIHI (Nguu za Jadi, Bembea ya Maisha, Mapambazuko ya Machweo, Ushairi • 80 Marks)"
+        exam_format_choice = st.selectbox("🏛️ Chagua Mfumo / Baraza la Mtihani:", [
+            f"AUTO-CURRICULUM ({country} — Fuata Mtaala & Mpangilio Halisi wa Nchi Hii)",
+            "KNEC TVET / Diploma / Certificate (Section A: 40 Marks, Section B: 60 Marks)",
+            "CDACC / CBET Competency Assessment (Written + Practical Performance Tasks)",
+            "KCSE High School — Paper 1 (80 Marks • Short Structured Questions)",
+            "KCSE High School — Paper 2 (80 Marks • Section A Structured + Section B Essays/Data)",
+            "KCSE / College — Paper 3 PRACTICAL EXAM (Lab/Workshop Apparatus & Observation Table • 40 Marks)",
+            "KCSE English 101/3 (Imaginative Composition & Set Books: The Samaritan, Silent Song, Parliament of Owls)",
+            "KCSE Kiswahili 102/3 Fasihi (Ushairi, Nguu za Jadi, Bembea ya Maisha, Mapambazuko ya Machweo)",
+            "CBC Primary / Junior School — KPSEA / KJSEA (Competency-Based Tasks & Scenarios)",
+            "University Senate Examination (Question 1 Compulsory 30 Marks + Section B Choose 2 of 3)"
         ])
 
-    ex_c3, ex_c4 = st.columns(2)
+    ex_c3, ex_c4, ex_c5 = st.columns(3)
     with ex_c3:
-        exam_board = st.text_input("🏛️ Baraza / Mfumo:", value=get_exam_board_info(country, edu_level))
+        gen_subj = st.text_input("📘 Somo / Course Unit:", value="ICT / Computer Applications", key="g_sub")
     with ex_c4:
-        theme_color = st.selectbox("🎨 Rangi ya Karatasi:", ["#1E3A8A (Royal Navy Blue)", "#065F46 (Emerald Forest Green)", "#881337 (Academic Maroon Red)", "#111827 (Classic KNEC Black)"])
-    hex_col = theme_color.split()[0]
+        paper_code = st.text_input("🔢 Unit / Subject Code:", value="ICT-101")
+    with ex_c5:
+        exam_duration = st.text_input("⏱️ Muda (Duration):", value="2 HOURS")
+
+    gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="1. Computer Hardware & Software\n2. Operating Systems\n3. Word Processing & Spreadsheets", height=85)
+
+    opt1, opt2, opt3 = st.columns(3)
+    with opt1:
+        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 4, 25, 10)
+    with opt2:
+        include_diagram = st.checkbox("🖼️ Weka Mchoro / Setup Kwenye Mtihani", value=True)
+    with opt3:
+        diag_q_num = st.number_input("📍 Mchoro Ukae Swali Namba:", min_value=1, max_value=25, value=3)
 
     students_db = get_students(st.session_state.login_id)
-    stu_options = ["General Class Exam (Bila Mwanafunzi Maalum)"] + [f"{s[2]} (Adm: {s[1]} | {s[3]})" for s in students_db]
-    selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi wa Kuweka Picha & Jina Kwenye Mtihani:", stu_options)
+    stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
+    selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi (au General):", stu_options)
 
-    g1, g2, g3 = st.columns(3)
-    with g1:
-        gen_subj = st.text_input("📘 Somo / Course Unit:", value="Biology / ICT", key="g_sub")
-    with g2:
-        gen_topic = st.text_input("🎯 Mada (Topic / Practical Focus):", value="Cell Structure / Computer Hardware", key="g_top")
-    with g3:
-        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 3, 20, 6 if "Paper 3" in paper_type else 10)
+    b_col1, b_col2 = st.columns(2)
+    gen_single_btn = b_col1.button("✨ Tengeneza Mtihani Kulingana na Mada Zangu", use_container_width=True)
+    gen_auto_btn = b_col2.button(f"⚡ AUTO-GENERATE DARASA ZIMA ({len(students_db)} Students)", use_container_width=True)
 
-    d_col1, d_col2 = st.columns(2)
-    with d_col1:
-        include_diagram = st.checkbox("🖼️ Weka Mchoro wa Kisayansi / Specimen (X, Y, Z)", value=True)
-    with d_col2:
-        diag_q_num = st.number_input("📍 Mchoro Ukae Kwenye Swali Namba:", min_value=1, max_value=20, value=2 if "Paper 3" in paper_type else 4)
-
-    if st.button("✨ Tengeneza Karatasi Rasmi ya Mtihani & Marking Scheme", use_container_width=True):
-        is_prac = "SCIENCE / TECHNICAL PRACTICAL" in paper_type
-        is_eng_p3 = "ENGLISH 101/3" in paper_type
-        is_kis_p3 = "KISWAHILI 102/3" in paper_type
-        stu_header_info = selected_stu_label if "General" not in selected_stu_label else f"Class/Form: {class_name} | Candidate's Name: ______________________ | Adm/Index No: ____________"
+    if gen_single_btn or gen_auto_btn:
         target_q = min(int(diag_q_num), int(gen_q_count))
+        max_sc = "100" if ("TVET" in exam_format_choice or "University" in exam_format_choice or "CDACC" in exam_format_choice) else ("40" if "PRACTICAL" in exam_format_choice else "80")
 
-        if is_prac:
-            prac_rules = "Include a 'CONFIDENTIAL APPARATUS & REAGENTS / SPECIMENS LIST' box at the top, a Markdown PRACTICAL OBSERVATION TABLE (`| Test / Procedure | Observation | Conclusion |`), and authentic practical questions."
-        elif is_eng_p3:
-            prac_rules = "KCSE ENGLISH 101/3 (60 MARKS): Q1 Compulsory Imaginative Composition (20mks), Q2 Compulsory Essay on 'The Samaritan' by John Lara (20mks), Q3 Optional Set Texts (20mks: 'A Silent Song', 'Parliament of Owls', 'An Artist of the Floating World')."
-        elif is_kis_p3:
-            prac_rules = "KCSE KISWAHILI 102/3 FASIHI (80 MARKS - WRITE IN SWAHILI): Sehemu A Ushairi (Alama 20), Sehemu B Riwaya 'Nguu za Jadi' (Alama 20), Sehemu C Tamthilia 'Bembea ya Maisha' (Alama 20), Sehemu D Hadithi Fupi 'Mapambazuko ya Machweo' & Fasihi Simulizi (Alama 20)."
-        else:
-            prac_rules = "Follow authentic national board Paper 1 or Paper 2 rules (KNEC TVET Section A 40mks & Section B 60mks; KCSE structured questions with dotted answer lines and marks in brackets [2 marks])."
+        country_blueprints = {
+            "Kenya": "Follow official KNEC / KICD (CBC, KCSE, or TVET) exam structure, Kenyan context/examples, and KNEC marking rubrics.",
+            "Uganda": "Follow official UNEB (PLE, UCE, or UACE) exam format with Section A (Short/Objective) and Section B (Structured/Analytical) and Ugandan context.",
+            "Tanzania": "Follow official NECTA (PSLE, CSEE, or ACSEE) exam structure divided into Sehemu A, Sehemu B, and Sehemu C (in Kiswahili if Kiswahili/Civics/History, or English for Science/Math).",
+            "Nigeria": "Follow official WAEC / NECO (WASSCE) exam structure with Paper 1 (Objective A-D) and Paper 2 (Theory/Essay) using Nigerian/West African context.",
+            "South Africa": "Follow official DBE (CAPS / NSC) exam paper format with Question 1 Multiple Choice followed by structured data-response questions.",
+            "UK": "Follow official UK GCSE / A-Level (AQA/Edexcel) structure with command words (State, Describe, Explain, Evaluate [6 marks]) and level-based mark schemes.",
+            "USA": "Follow official USA Common Core / AP exam format with Part I Multiple Choice and Part II Free-Response Questions (FRQ).",
+            "China": "Follow official China National Curriculum / Gaokao style with Section I Multiple Choice (选择题) and Section II Analytical Problem Solving (解答题).",
+            "India": "Follow official CBSE / ICSE board pattern: Section A (MCQs & Assertion-Reasoning), Section B (Short Answer), Section C (Long Answer), Section D (Case-Study based).",
+            "Canada": "Follow official Canadian Provincial Curriculum assessment structure covering Knowledge/Understanding, Thinking, Communication, and Application."
+        }
+        c_key = next((k for k in country_blueprints if k in country), "Kenya")
+        selected_blueprint = country_blueprints[c_key]
 
-        diag_rule = f"Write Questions 1 through {target_q - 1} first. Immediately BEFORE Question {target_q}, output `[[DIAGRAM_HERE]]` on its own line, then write Question {target_q} asking: (a) Name parts X, Y, and Z [3 marks] (b) State ONE function of X and ONE function of Y [2 marks] (c) Explain the effect if Z is damaged/removed [2 marks] (d) State TWO adaptations of X [2 marks]." if include_diagram else ""
+        diag_rule = f"Write Questions 1 through {target_q - 1} first. Immediately BEFORE Question {target_q}, put `[[DIAGRAM_HERE]]` on its own line, then write Question {target_q} asking students to identify labeled parts (A, B, C), state their functions/uses, and explain practical applications based on the topics covered." if include_diagram else ""
 
         exam_prompt = f"""
-        You are a Chief National Examiner for **{exam_board}** in **{country}** ({edu_level}), setting an official standard examination paper for **{st.session_state.school_name}**, prepared by **{st.session_state.full_name}**.
-        Custom Exam Title: **{custom_exam_name}** | Paper: **{paper_type}** | Subject: **{gen_subj}** | Topic: **{gen_topic}** | Candidate: {stu_header_info}.
-        Use authentic examiner action verbs (*"State two..."*, *"Distinguish between..."*, *"Account for..."*, *"Explain why..."*, *"Calculate..."*).
-        {prac_rules}
-        {diag_rule}
-        Total Questions: {gen_q_count}. At the bottom after `---`, provide the complete **OFFICIAL MARKING SCHEME** with exact marking points.
+        You are a Senior National Examiner setting an official examination for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by **{st.session_state.full_name}**.
+        Exam Title: **{custom_exam_name}** | Format/Board: **{exam_format_choice}**
+        Subject / Course Unit: **{gen_subj}** ({paper_code}) | Duration: **{exam_duration}**
+        NATIONAL CURRICULUM STANDARD: {selected_blueprint}
+        TOPICS COVERED BY TEACHER (Set ALL questions strictly from these topics):
+        {gen_topic}
+
+        STRICT FORMATTING RULES:
+        1. Do NOT print the top name/school header (the app renders the official exam header box automatically). Start directly from the first Section or Question 1!
+        2. Strictly follow the selected format **{exam_format_choice}** and the **{c_key}** curriculum standard above.
+        3. Include dotted answer lines (`................................................................................`) where candidates write answers, and show exact marks at the right margin like `(2 marks)` or `(4 marks)`.
+        4. {diag_rule}
+        5. Total Questions: {gen_q_count}. At the very bottom after `---`, provide a detailed **OFFICIAL MARKING SCHEME** with clear point-by-point mark allocation.
         """
         with st.spinner(f"AI inatayarisha {paper_type}..."):
             er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.4, max_tokens=2400)
