@@ -353,6 +353,149 @@ def detect_peer_copying(results_list):
     if len(results_list) < 2:
         return results_list
     roster_txt = "\n".join([f"- {r['Student Name']} ({r['Percentage (%)']}%): {r['_fp']}" for r in results_list])
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "📝 1. Exam & Practicals",
+    "📸 2. Auto-Mark & Copy Check",
+    "📊 3. Principal Analytics, Report Card & SMS",
+    "🗂️ 4. Matokeo Yangu",
+    "👨‍🎓 5. Student Profiles",
+    "🎙️ 6. AI Voice Assistant"
+])
+
+with tab1:
+    st.subheader("📝 Global & National Exam Generator (All Levels • Zero-Error Curriculum Engine)")
+    country_formats = {
+        "Kenya": [
+            "KNEC TVET / Diploma / Certificate (Section A: 40 Marks, Section B: 60 Marks)",
+            "CDACC / CBET Competency Assessment (Written + Practical Tasks)",
+            "KCSE High School — Paper 1 (80 Marks • Short Structured)",
+            "KCSE High School — Paper 2 (80 Marks • Structured + Essays)",
+            "KCSE / College — Paper 3 PRACTICAL EXAM (Apparatus & Table • 40 Marks)",
+            "KCSE English 101/3 (Composition & Set Books: The Samaritan, Silent Song)",
+            "KCSE Kiswahili 102/3 Fasihi (Ushairi, Nguu za Jadi, Bembea ya Maisha)",
+            "CBC Primary / Junior School — KPSEA / KJSEA (Competency Tasks)",
+            "University Senate Exam (Q1 Compulsory 30 Marks + Section B)"
+        ],
+        "Uganda": [
+            "UNEB UCE / UACE — Paper 1 (Objective & Short Structured • 80 Marks)",
+            "UNEB UCE / UACE — Paper 2 (Long Structured & Essays • 80 Marks)",
+            "UNEB Science / ICT — Paper 3 PRACTICAL EXAM (40 Marks)",
+            "UNEB PLE Primary Leaving Examination (Section A & B • 100 Marks)",
+            "UBTEB Uganda TVET / Technical Diploma Exam (Section A & B • 100 Marks)",
+            "Uganda University Senate Examination (Makerere / Kyambogo Standard)"
+        ],
+        "Tanzania": [
+            "NECTA CSEE / ACSEE — Sehemu A, B & C (100 Marks)",
+            "NECTA Practical Examination — Paper 2/3 (Apparatus & Observation Table • 50 Marks)",
+            "NECTA PSLE Primary Examination (Sehemu A & B • 50 Marks)",
+            "VETA / NACTE Tanzania TVET & College Assessment (100 Marks)",
+            "Tanzania University Examination (UDSM Standard • 100 Marks)"
+        ],
+        "Nigeria": [
+            "WAEC / NECO WASSCE — Paper 1 (Objective A-D) & Paper 2 (Theory/Essay)",
+            "WAEC / NECO — Paper 3 PRACTICAL / Alternative to Practical (50 Marks)",
+            "BECE Junior Secondary Examination (Objective & Theory)",
+            "NBTE Nigerian Polytechnic / TVET Examination (100 Marks)",
+            "Nigerian University Examination (NUC Standard • 100 Marks)"
+        ],
+        "South Africa": [
+            "DBE National Senior Certificate (NSC / CAPS — Paper 1 • 150 Marks)",
+            "DBE National Senior Certificate (NSC / CAPS — Paper 2 • 150 Marks)",
+            "CAPS Practical Assessment Task (PAT / Lab Exam • 50 Marks)",
+            "DHET TVET College NATED (N1–N6) Examination (100 Marks)",
+            "South African University Examination (100 Marks)"
+        ],
+        "UK": [
+            "UK GCSE / IGCSE (AQA / Edexcel — Foundation & Higher Tier • 80 Marks)",
+            "UK A-Level Structured & Extended Response Paper (100 Marks)",
+            "UK BTEC / Pearson Vocational Technical Assessment",
+            "UK University Honours Degree Examination (100 Marks)"
+        ],
+        "USA": [
+            "USA Common Core / State Standardized Assessment (MCQs + Constructed Response)",
+            "USA Advanced Placement (AP Exam — Section I MCQ & Section II FRQ)",
+            "USA Community College / University Midterm & Final Exam (100 Points)"
+        ],
+        "China": [
+            "China Gaokao National College Entrance Style (选择题 MCQ + 解答题 Structured)",
+            "China Zhongkao Junior Secondary Assessment (100 Marks)",
+            "China University / Polytechnic Examination (100 Marks)"
+        ],
+        "India": [
+            "CBSE / ICSE Board Pattern (Section A MCQs, B Short, C Long, D Case-Study • 80 Marks)",
+            "CBSE Science / Computer Practical Examination (30 Marks)",
+            "AICTE / Indian University Semester Examination (100 Marks)"
+        ],
+        "Canada": [
+            "Canadian Provincial Curriculum Assessment (Knowledge, Thinking, Communication, Application)",
+            "Canadian College / University Diploma & Degree Exam (100 Marks)"
+        ]
+    }
+    active_c_key = next((k for k in country_formats if k in country), "Kenya")
+
+    ex_c1, ex_c2 = st.columns(2)
+    with ex_c1:
+        custom_exam_name = st.text_input("🏆 Jina la Mtihani:", value="END OF TERM / MODULE EXAMINATION")
+    with ex_c2:
+        exam_format_choice = st.selectbox(f"🏛️ Chagua Mfumo wa Mtihani ({active_c_key}):", country_formats[active_c_key])
+
+    ex_c3, ex_c4, ex_c5 = st.columns(3)
+    with ex_c3:
+        gen_subj = st.text_input("📘 Somo / Course Unit:", value="ICT / Computer Applications", key="g_sub")
+    with ex_c4:
+        paper_code = st.text_input("🔢 Unit / Subject Code:", value="ICT-101")
+    with ex_c5:
+        exam_duration = st.text_input("⏱️ Muda (Duration):", value="2 HOURS")
+
+    gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="1. Computer Hardware & Input/Output Devices\n2. Local Area Networking & Topologies\n3. CPU Architecture & Operating Systems", height=85)
+
+    text_only_subjects = ["eng", "kisw", "comp", "insha", "fasihi", "lit", "hist", "cre", "ire", "bus", "econ", "law", "relig", "social"]
+    is_text_subject = any(w in (gen_subj + " " + exam_format_choice).lower() for w in text_only_subjects)
+
+    opt1, opt2 = st.columns(2)
+    with opt1:
+        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 3, 25, 4 if is_text_subject and "101/3" in exam_format_choice else 10)
+    with opt2:
+        include_diagram = st.checkbox("🖼️ Weka Michoro Kwenye Maswali Yanayohitaji (Huzima kiotomatiki kwenye Composition / Languages)", value=(not is_text_subject), disabled=is_text_subject)
+
+    students_db = get_students(st.session_state.login_id)
+    stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
+    selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi (au General):", stu_options)
+
+    b_col1, b_col2 = st.columns(2)
+    gen_single_btn = b_col1.button("✨ Tengeneza Mtihani & Hifadhi Kwenye Akaunti", use_container_width=True)
+    gen_auto_btn = b_col2.button(f"⚡ AUTO-GENERATE DARASA ZIMA ({len(students_db)} Students)", use_container_width=True)
+
+    if gen_single_btn or gen_auto_btn:
+        max_sc = "100" if ("TVET" in exam_format_choice or "University" in exam_format_choice or "CDACC" in exam_format_choice or "UBTEB" in exam_format_choice or "NECTA" in exam_format_choice) else ("40" if "PRACTICAL" in exam_format_choice else "80")
+        country_blueprints = {
+            "Kenya": "Follow official KNEC / KICD (CBC, KCSE, or TVET) exam structure, Kenyan context/examples, and KNEC marking rubrics.",
+            "Uganda": "Follow official UNEB / UBTEB (PLE, UCE, UACE, or TVET) exam format with Section A and Section B and Ugandan context.",
+            "Tanzania": "Follow official NECTA / VETA (PSLE, CSEE, ACSEE) exam structure divided into Sehemu A, Sehemu B, and Sehemu C (in Kiswahili if Kiswahili/Civics/History, or English for Science/Math).",
+            "Nigeria": "Follow official WAEC / NECO (WASSCE) exam structure with Paper 1 (Objective A-D) and Paper 2 (Theory/Essay) using Nigerian/West African context.",
+            "South Africa": "Follow official DBE (CAPS / NSC) exam paper format with Question 1 Multiple Choice followed by structured data-response questions.",
+            "UK": "Follow official UK GCSE / A-Level (AQA/Edexcel) structure with command words (State, Describe, Explain, Evaluate [6 marks]) and level-based mark schemes.",
+            "USA": "Follow official USA Common Core / AP exam format with Part I Multiple Choice and Part II Free-Response Questions (FRQ).",
+            "China": "Follow official China National Curriculum / Gaokao style with Section I Multiple Choice (选择题) and Section II Analytical Problem Solving (解答题).",
+            "India": "Follow official CBSE / ICSE board pattern: Section A (MCQs & Assertion-Reasoning), Section B (Short Answer), Section C (Long Answer), Section D (Case-Study based).",
+            "Canada": "Follow official Canadian Provincial Curriculum assessment structure covering Knowledge/Understanding, Thinking, Communication, and Application."
+        }
+        selected_blueprint = country_blueprints.get(active_c_key, country_blueprints["Kenya"])
+
+        level_rigor = {
+            "1. Primary School": "PRIMARY LEVEL (Ages 6-12): Use clear, simple language, relatable everyday examples, and foundational competency questions.",
+            "2. Junior Secondary": "JUNIOR SECONDARY LEVEL (Grades 7-9): Focus on applied scenarios, critical thinking, and structured competency-based tasks.",
+            "3. High School": "HIGH SCHOOL NATIONAL EXAM LEVEL: Use rigorous national examination verbs (State, Explain, Distinguish, Account for, Calculate) and standard syllabus depth.",
+            "4. TVET / College": "TVET / TECHNICAL COLLEGE LEVEL: Emphasize hands-on technical procedures, industry standards, diagnostics, safety, and practical competence.",
+            "5. University": "UNIVERSITY DEGREE LEVEL: Demand deep theoretical mastery, critical evaluation, complex problem-solving, derivations, case-study synthesis, and academic rigor."
+        }
+        rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
+
+        diag_rule = f"""
+        AUTONOMOUS DIAGRAM RULE:
+        - Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept.
+        - Immediately BEFORE each selected diagram question, output this exact tag on its own line replacing TOPIC_KEYWORD with the sub-topic:
+          [[DRAW:TOPIC_KEYWORD]]
     
 with tab2:
     st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
