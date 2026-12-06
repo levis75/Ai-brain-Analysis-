@@ -408,7 +408,54 @@ with c3:
     class_name = st.text_input("🏫 Darasa / Kozi:", value="Form 4 / TVET Year 1")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["📝 1. Exam & Practicals", "📸 2. Auto-Mark & Copy Check", "📊 3. Principal Analytics, Report Card & SMS", "🗂️ 4. Matokeo Yangu", "👨‍🎓 5. Student Profiles"])
+def draw_exam_diagram(board_title, subject_txt, topic_txt):
+    img = Image.new("RGB", (880, 360), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    try:
+        font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+        font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
+    except Exception:
+        font_lg = ImageFont.load_default()
+        font_md = ImageFont.load_default()
 
+    q_txt = (subject_txt + " " + topic_txt).lower()
+    if any(k in q_txt for k in ["neur", "nerv", "coord", "sens", "brain"]):
+        d.ellipse([140, 115, 230, 205], fill=(241, 245, 249), outline=(15, 23, 42), width=3)
+        d.ellipse([172, 147, 198, 173], fill=(15, 23, 42))
+        d.line([(230, 160), (640, 160)], fill=(15, 23, 42), width=4)
+        for bx in:
+            d.rounded_rectangle([bx, 144, bx + 75, 176], radius=12, fill=(226, 232, 240), outline=(15, 23, 42), width=3)
+        d.line([(640, 160), (710, 115)], fill=(15, 23, 42), width=3)
+        d.line([(640, 160), (710, 205)], fill=(15, 23, 42), width=3)
+        d.text((718, 150), "Effector dendrites", fill=(15, 23, 42), font=font_md)
+        pts = [("A", (445, 255), (445, 160)), ("B", (385, 70), (395, 144))]
+    elif any(k in q_txt for k in ["bone", "skel", "vert", "locom", "support"]):
+        d.rectangle([185, 70, 215, 230], fill=(254, 243, 199), outline=(120, 53, 15), width=3)
+        d.ellipse([155, 220, 245, 275], fill=(253, 230, 138), outline=(120, 53, 15), width=3)
+        d.text((145, 290), "Anterior view of bone A", fill=(15, 23, 42), font=font_md)
+        d.polygon([(380, 140), (490, 115), (510, 185), (395, 205)], fill=(254, 243, 199), outline=(120, 53, 15), width=3)
+        d.text((375, 290), "Dorsal lateral view of Bone B", fill=(15, 23, 42), font=font_md)
+        d.rectangle([665, 85, 705, 265], fill=(254, 243, 199), outline=(120, 53, 15), width=3)
+        d.ellipse([645, 65, 725, 105], fill=(253, 230, 138), outline=(120, 53, 15), width=3)
+        d.text((625, 290), "Anterior view of bone C", fill=(15, 23, 42), font=font_md)
+        pts = []
+    elif any(k in q_txt for k in ["ict", "comp", "hard", "net", "tech"]):
+        d.rounded_rectangle([190, 65, 460, 235], radius=12, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
+        d.rectangle([208, 82, 442, 215], fill=(56, 189, 248))
+        d.rounded_rectangle([510, 65, 645, 285], radius=10, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
+        d.rounded_rectangle([190, 265, 460, 305], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
+        pts = [("A", (110, 145), (190, 145)), ("B", (730, 175), (645, 175)), ("C", (110, 285), (190, 285))]
+    else:
+        d.rectangle([380, 110, 500, 265], fill=(224, 242, 254), outline=(15, 23, 42), width=4)
+        d.rectangle([395, 85, 485, 110], fill=(148, 163, 184), outline=(15, 23, 42), width=3)
+        d.line([(420, 45), (420, 175)], fill=(15, 23, 42), width=4)
+        d.line([(460, 45), (460, 135)], fill=(15, 23, 42), width=4)
+        pts = [("A", (280, 75), (420, 75)), ("B", (600, 190), (500, 190))]
+
+    for lbl, (lx, ly), (tx, ty) in pts:
+        d.line([(lx, ly), (tx, ty)], fill=(15, 23, 42), width=3)
+        d.text((lx - 14, ly - 12), lbl, fill=(15, 23, 42), font=font_lg)
+    return img
 with tab1:
     st.subheader("📝 Global & National Exam Generator (KNEC TVET, KCSE, CBC, UNEB, NECTA, WAEC...)")
     
