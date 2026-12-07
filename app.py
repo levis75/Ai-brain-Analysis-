@@ -495,8 +495,7 @@ with tab1:
             "5. University": "UNIVERSITY DEGREE LEVEL: Demand deep theoretical mastery, critical evaluation, complex problem-solving, derivations, case-study synthesis, and academic rigor."
         }
         rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
-
-        diag_rule = f"""
+        diag_rule = f"Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept. Immediately BEFORE each selected diagram question, output [[DRAW:TOPIC_KEYWORD]] on its own line replacing TOPIC_KEYWORD with the sub-topic, and ask students to identify parts A, B, and C, state their functions, and explain practical applications." if (include_diagram and not is_text_subject) else "DO NOT include any [[DRAW:...]] tags or diagram questions in this exam."              
         AUTONOMOUS DIAGRAM RULE:
         - Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept.
         - Immediately BEFORE each selected diagram question, output this exact tag on its own line replacing TOPIC_KEYWORD with the sub-topic:
