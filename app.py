@@ -500,15 +500,14 @@ with tab1:
         AUTONOMOUS DIAGRAM RULE:
         - Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept.
         - Immediately BEFORE each selected diagram question, output this exact tag on its own line replacing TOPIC_KEYWORD with the sub-topic:
-          [[DRAW:TOPIC_KEYWORD]]
-    
+          [[DRAW:TOPIC_KEYWORD]]   
 with tab2:
     st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
     sc1, sc2 = st.columns(2)
     with sc1:
-        exam_subject = st.text_input("📘 Somo:", value="Biology / ICT", key="m_sub")
+        exam_subject = st.text_input("📘 Somo:", value="Biology", key="m_sub")
     with sc2:
-        total_out_of = st.number_input("💯 Jumla ya Alama:", min_value=10, max_value=200, value=50)
+        total_out_of = st.number_input("💯 Jumla ya Alama:", min_value=10, max_value=200, value=20)
     marking_scheme = st.text_area("📝 Marking Scheme:", value=st.session_state.get("last_scheme", "")[:1500], height=80)
     exam_photos = st.file_uploader("📷 Chagua Picha za Mitihani (Hadi 50):", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
 
@@ -546,7 +545,6 @@ with tab2:
         gdf = st.session_state.photo_graded_df
         st.dataframe(gdf, use_container_width=True)
         st.download_button("📥 Pakua Matokeo (.CSV)", data=gdf.to_csv(index=False).encode("utf-8"), file_name=f"{class_name}_{exam_subject}.csv", mime="text/csv", use_container_width=True)
-
 with tab3:
     st.subheader("📊 Principal Executive Analytics, Report Card, Parent SMS & Career Guidance")
     sample_multi = [
@@ -581,27 +579,17 @@ with tab3:
         st.markdown("#### 📄 Official Printable Report Card + Parent SMS + Career Advisor")
         sel_rep_stu = st.selectbox("👤 Chagua Mwanafunzi wa Kutengenezea Report Card & SMS ya Mzazi:", calc_df["Student Name"].tolist())
         if st.button(f"✨ Tengeneza Official Report Card, Parent SMS & Career Advice kwa {sel_rep_stu}", use_container_width=True):
+            s_data = calc_df[calc_df["Student Name"] == sel_rep_stu].iloc[0].to_dict()
+            rep_prompt = f"You are the Principal at {st.session_state.school_name} ({country} - {edu_level}, Class: {class_name}). Student Record: {s_data}. Class Size: {len(calc_df)}. Generate 3 clear sections: 1. OFFICIAL STUDENT REPORT CARD (Index No, Class Teacher Remark, Principal Remark, subjects to improve). 2. PARENT SMS / WHATSAPP ALERT (short 160-char SMS showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank). 3. NATIONAL UNIVERSITY & TVET CAREER GUIDANCE ({active_c_key}) recommending top 3 courses they qualify for."
             with st.spinner("AI inaandaa Report Card, SMS ya mzazi na ushauri wa kozi..."):
                 rr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": rep_prompt}], temperature=0.3, max_tokens=1400)
                 st.session_state.rep_card_out = rr.choices[0].message.content
                 st.session_state.rep_stu_name = sel_rep_stu
-                rep_prompt = f"You are the Principal at {st.session_state.school_name} ({country} — {edu_level}, Class: {class_name}). Student Record: {s_data}. Class Size: {len(calc_df)}. Generate 3 clear sections: 1. OFFICIAL STUDENT REPORT CARD (Index No, Class Teacher Remark, Principal Remark, subjects to improve). 2. PARENT SMS / WHATSAPP ALERT (short 160-char SMS showing {sel_rep_stu}'s Index No, Mean Score, Grade, Rank). 3. NATIONAL UNIVERSITY & TVET CAREER GUIDANCE ({active_c_key}) recommending top 3 courses they qualify for."
-                
 
         if "rep_card_out" in st.session_state:
             st.success(f"🪪 Official Report Card & Parent SMS — {st.session_state.get('rep_stu_name', '')}")
             st.markdown(st.session_state.rep_card_out)
             st.download_button("🖨️ Pakua Official Report Card & Parent SMS (.TXT)", data=st.session_state.rep_card_out.encode("utf-8"), file_name=f"{st.session_state.get('rep_stu_name', 'Student')}_ReportCard.txt", mime="text/plain", use_container_width=True)
-
-    st.markdown("---")
-    if st.button("🧠 Tambua Udhaifu wa Darasa Zima & Tengeneza Kazi ya Ziada (Remedial Homework)", use_container_width=True):
-        diag_prompt = f"As an educational coach for {st.session_state.full_name} at {st.session_state.school_name} ({country}, {edu_level}), analyze these scores:\n{edited_df.to_string(index=False)}\nGive: 1. Weakness Diagnosis 2. Teacher Advice 3. 6-question Remedial Homework with verified answers."
-        with st.spinner("AI inachambua..."):
-            dr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": diag_prompt}], temperature=0.3, max_tokens=1600)
-            st.session_state.remedial_output = dr.choices[0].message.content
-    if "remedial_output" in st.session_state:
-        st.markdown(st.session_state.remedial_output)
-
 with tab4:
     st.subheader(f"🗂️ Mitihani & Matokeo Yaliyohifadhiwa ({st.session_state.school_name})")
     my_exams = get_teacher_exams(st.session_state.login_id)
@@ -618,19 +606,15 @@ with tab4:
                 if st.button(f"🗑️ Futa '{ex_title}'", key=f"del_{ex_id}"):
                     delete_teacher_exam(ex_id, st.session_state.login_id)
                     st.rerun()
-
 with tab5:
     st.subheader("👨‍🎓 Sajili Wanafunzi & Auto-Generate School Index Numbers")
-    st.caption("Weka Msimbo wa Shule (mfano KNEC Code '20401105' au 'KTTI/2026') na mfumo utampa kila mwanafunzi Index Number yake kiotomatiki.")
     all_stus = get_students(st.session_state.login_id)
     next_seq = f"{len(all_stus) + 1:03d}"
-
     sc_code, sc_a, sc_b, sc_c = st.columns(4)
     with sc_code:
         school_code = st.text_input("🏛️ School Exam / KNEC Code:", value="20401105")
     with sc_a:
-        auto_index = f"{school_code.strip()}/{next_seq}"
-        s_adm = st.text_input("🆔 Auto Index / Reg No:", value=auto_index)
+        s_adm = st.text_input("🆔 Auto Index / Reg No:", value=f"{school_code.strip()}/{next_seq}")
     with sc_b:
         s_name = st.text_input("👤 Jina la Mwanafunzi:", placeholder="Mfano: James Ochieng")
     with sc_c:
@@ -644,28 +628,15 @@ with tab5:
             st.rerun()
         else:
             st.warning("⚠️ Weka Jina la Mwanafunzi.")
-    st.markdown("---")
+
     if all_stus:
         st.write(f"Orodha ya Wanafunzi ({len(all_stus)}):")
         for sid, sadm, sname, slvl, sphoto in all_stus:
             st.write(f"**{sname}** | Index No: `{sadm}` | Ngazi: {slvl}")
-
-    st.markdown("---")
-    st.subheader("👨‍🏫 Badilisha Picha Yako ya Mwalimu")
-    new_av = st.file_uploader("📸 Picha Mpya ya Mwalimu:", type=["jpg", "jpeg", "png"], key="upd_av2")
-    if new_av and st.button("💾 Sasisha Picha Yangu"):
-        b64_n = process_avatar(new_av)
-        update_teacher_avatar(st.session_state.login_id, b64_n)
-        st.session_state.avatar_b64 = b64_n
-        st.rerun()
-
 with tab6:
     st.subheader(f"🎙️ AI Voice & Step-by-Step Assistant — Karibu {st.session_state.full_name}")
-    st.caption("Chagua lugha yako unayoelewa, gusa maikrofoni uzungumze hatua kwa hatua, na AI itakujibu kwa sauti na maandishi.")
-
     if "voice_chat_history" not in st.session_state:
         st.session_state.voice_chat_history = []
-
     lang_map = {
         "🇰🇪🇹🇿 Kiswahili": ("sw", "sw-KE"),
         "🌍 English (Kenya / UK / USA / Nigeria / SA)": ("en", "en-GB"),
@@ -675,84 +646,48 @@ with tab6:
         "🇳🇬 Igbo (Nigeria)": ("ig", "ig-NG"),
         "🇿🇦 isiZulu (South Africa)": ("zu", "zu-ZA"),
         "🇿🇦 Afrikaans (South Africa)": ("af", "af-ZA"),
-        "🇨🇦 Français (French — Canada / West Africa)": ("fr", "fr-FR"),
-        "🇨🇳 普通话 (Mandarin Chinese — China)": ("zh", "zh-CN"),
-        "🇮🇳 हिन्दी (Hindi — India)": ("hi", "hi-IN"),
+        "🇨🇦 Français (French)": ("fr", "fr-FR"),
+        "🇨🇳 普通话 (Mandarin Chinese)": ("zh", "zh-CN"),
+        "🇮🇳 हिन्दी (Hindi)": ("hi", "hi-IN"),
         "🇸🇦 العربية (Arabic)": ("ar", "ar-SA"),
         "🇪🇸 Español (Spanish)": ("es", "es-ES")
     }
-
-    v_top1, v_top2 = st.columns([3, 1])
-    with v_top1:
-        selected_lang_label = st.selectbox("🗣️ Chagua Lugha Yako (Select Your Language):", list(lang_map.keys()))
-    with v_top2:
-        st.write("")
-        if st.button("🗑️ Futa Mazungumzo", use_container_width=True):
-            st.session_state.voice_chat_history = []
-            st.rerun()
-
+    selected_lang_label = st.selectbox("🗣️ Chagua Lugha Yako:", list(lang_map.keys()))
     whisper_iso, tts_locale = lang_map[selected_lang_label]
     audio_clip = st.audio_input(f"🎤 Gusa hapa uzungumze kwa {selected_lang_label}:")
     typed_msg = st.chat_input(f"Au andika ujumbe wako hapa ({selected_lang_label})...")
-    user_spoken_text = None
+    user_spoken_text = typed_msg.strip() if typed_msg else None
 
     if audio_clip is not None:
         audio_bytes = audio_clip.getvalue()
         if st.session_state.get("last_audio_len") != len(audio_bytes):
             st.session_state.last_audio_len = len(audio_bytes)
-            with st.spinner("🎧 AI inasikiliza sauti yako..."):
-                try:
-                    trans = client.audio.transcriptions.create(
-                        file=("teacher_voice.wav", audio_bytes),
-                        model="whisper-large-v3-turbo",
-                        language=whisper_iso,
-                        response_format="json"
-                    )
-                    heard = trans.text.strip() if hasattr(trans, "text") else ""
-                    if len(heard) < 2:
-                        st.warning("🔇 Sijasikia vizuri ulichosema. Tafadhali sogea karibu na maikrofoni na urudie.")
-                    else:
-                        user_spoken_text = heard
-                except Exception:
-                    st.warning("🔇 Sijasikia vizuri au sauti haikufika. Tafadhali jaribu tena.")
-
-    if typed_msg:
-        user_spoken_text = typed_msg.strip()
+            try:
+                trans = client.audio.transcriptions.create(
+                    file=("teacher_voice.wav", audio_bytes),
+                    model="whisper-large-v3-turbo",
+                    language=whisper_iso,
+                    response_format="json"
+                )
+                heard = trans.text.strip() if hasattr(trans, "text") else ""
+                if len(heard) < 2:
+                    st.warning("🔇 Sijasikia vizuri ulichosema. Tafadhali rudia.")
+                else:
+                    user_spoken_text = heard
+            except Exception:
+                st.warning("🔇 Sijasikia vizuri au sauti haikufika.")
 
     if user_spoken_text:
         st.session_state.voice_chat_history.append({"role": "user", "content": user_spoken_text})
-        sys_voice_prompt = f"You are the personal AI Teaching Co-Pilot for {st.session_state.full_name} at {st.session_state.school_name} ({country} - {edu_level}, Class: {class_name}, Dept: {st.session_state.department}). PREFERRED LANGUAGE: {selected_lang_label}. Always respond fluently in {selected_lang_label}. Remember everything discussed earlier in this session. If unclear, say 'Sijasikia vizuri, tafadhali rudia'. If unsure of a fact, say 'Sijui kwa uhakika kuhusu hilo' and never guess."
+        sys_voice_prompt = f"You are the personal AI Teaching Co-Pilot for {st.session_state.full_name} at {st.session_state.school_name} ({country} - {edu_level}, Class: {class_name}). PREFERRED LANGUAGE: {selected_lang_label}. Always respond fluently in {selected_lang_label}. Remember everything discussed earlier. If unclear, say 'Sijasikia vizuri, tafadhali rudia'. If unsure of a fact, say 'Sijui kwa uhakika kuhusu hilo' and never guess."
         msgs = [{"role": "system", "content": sys_voice_prompt}] + st.session_state.voice_chat_history[-10:]
-        
-        You are the personal AI Teaching Co-Pilot for **{st.session_state.full_name}** at **{st.session_state.school_name}** ({country} — {edu_level}, Class: {class_name}, Dept: {st.session_state.department}).
-        PREFERRED LANGUAGE: **{selected_lang_label}**
-        STRICT RULES:
-        1. ALWAYS respond fluently in **{selected_lang_label}** (or match the exact language the teacher spoke) so the teacher understands 100%.
-        2. Address {st.session_state.full_name} respectfully and remember everything discussed earlier in this session so you help step-by-step.
-        3. HONESTY RULE: If the audio/message is unclear, say clearly in {selected_lang_label} that you did not hear clearly ("Sijasikia vizuri, tafadhali rudia"). If you do not know a specific fact with certainty, say clearly that you do not know ("Sijui kwa uhakika kuhusu hilo") — NEVER guess or invent facts.
-        4. Keep answers clear, practical, and ready to use in class.
-        """
-        msgs = [{"role": "system", "content": sys_voice_prompt}] + st.session_state.voice_chat_history[-10:]
-        with st.spinner("🧠 AI inafikiri na kuandaa jibu lako..."):
-            vr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=msgs, temperature=0.2, max_tokens=1500)
-            ai_reply = vr.choices[0].message.content
-            st.session_state.voice_chat_history.append({"role": "assistant", "content": ai_reply})
+        vr = client.chat.completions.create(model="openai/gpt-oss-120b", messages=msgs, temperature=0.2, max_tokens=1500)
+        st.session_state.voice_chat_history.append({"role": "assistant", "content": vr.choices[0].message.content})
 
-            clean_tts = re.sub(r"[*#`_]", "", ai_reply)[:450].replace('"', '').replace("'", "").replace("\n", " ")
-            st.components.v1.html(f"""
-            <script>
-            if ('speechSynthesis' in window) {{
-                window.speechSynthesis.cancel();
-                var msg = new SpeechSynthesisUtterance("{clean_tts}");
-                msg.lang = "{tts_locale}";
-                msg.rate = 0.98;
-                window.speechSynthesis.speak(msg);
-            }}
-            </script>
-            """, height=0)
-    if "voice_chat_history" not in st.session_state:
-        st.session_state.voice_chat_history = []
     for m in st.session_state.voice_chat_history:
         with st.chat_message(m["role"], avatar="👨‍🏫" if m["role"] == "user" else "🤖"):
             st.markdown(m["content"])
+        
+    
+
                  
