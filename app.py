@@ -459,13 +459,7 @@ with tab1:
         rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
 
         diag_rule = f"AUTONOMOUS DIAGRAM SYNTHESIS: Reason strictly from the teacher's exact subject ({gen_subj}) and topics ({gen_topic}). Where a visual diagram genuinely tests the specific question you just wrote, synthesize a brand-new, clean inline SVG (width='620' height='260' viewBox='0 0 620 260') on a white canvas (<rect width='620' height='260' fill='#ffffff' stroke='#000000' stroke-width='2'/>) that depicts ONLY the exact object, apparatus, organism, or geometric figure described in that question, with accurate labels. Wrap each SVG strictly between [[SVG_START]] and [[SVG_END]] immediately BEFORE its question. Never repeat a diagram." if include_diagram else "DO NOT include any [[SVG_START]] tags or diagrams in this exam."
-
-        exam_prompt = f"""
-        You are a Senior National Examiner setting an original, zero-error examination for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by **{st.session_state.full_name}**.
-        Exam Title: **{custom_exam_name}** | Board/Format: **{exam_format_choice}**
-        Subject: **{gen_subj}** ({paper_code}) | Duration: **{exam_duration}**
-        Academic Calibration: {rigor_instruction}
-        Curriculum Standard: {selected_blueprint}
+        exam_prompt = f"You are a Senior National Examiner setting an original, zero-error examination for {st.session_state.school_name} ({country} - {edu_level}), prepared by {st.session_state.full_name}. Exam Title: {custom_exam_name} | Board/Format: {exam_format_choice} | Subject: {gen_subj} ({paper_code}) | Duration: {exam_duration}. Academic Calibration: {rigor_instruction}. Curriculum Standard: {selected_blueprint}. Teacher's Covered Topics (Derive ALL questions strictly from these topics): {gen_topic}. RULES: 1. Think from first principles for 100% accuracy. 2. Output clean Unicode math symbols directly without raw LaTeX backslashes. 3. Do NOT print the top candidate/school header box; begin directly at Question 1. 4. Provide dotted answer lines and exact right-margin marks. 5. {diag_rule} 6. Total Questions: {gen_q_count}. After '---' at the end, provide a verified OFFICIAL MARKING SCHEME."
 with tab2:
     st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
     sc1, sc2 = st.columns(2)
