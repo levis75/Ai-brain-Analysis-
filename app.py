@@ -20,25 +20,18 @@ def get_bg_css():
         }}
         """
     return """
-    [data-testid="stAppViewContainer"], .stApp {
-        background: radial-gradient(circle at top right, #1E1B4B 0%, #0B1120 45%, #050811 100%) !important;
-    }
-    """
-
-st.markdown(f"""
-<style>
-{get_bg_css()}
-[data-testid="stHeader"] {{ background: rgba(0,0,0,0) !important; }}
-[data-testid="stMainBlockContainer"] {{
-    background: rgba(15, 23, 42, 0.42);
-    backdrop-filter: blur(3px);
+    [data-testid="stAppViewContainer"], .stApp {{
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(6px);
     border-radius: 20px;
     padding: 1.8rem;
     margin-top: 1rem;
     border: 1px solid rgba(56, 189, 248, 0.55);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }}
-h1, h2, h3, label, p {{ color: #F8FAFC !important; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }}
+h1, h2, h3, label, p, li, td, th {{ color: #F8FAFC !important; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }}
+table {{ background-color: rgba(15, 23, 42, 0.92) !important; border-collapse: collapse !important; width: 100% !important; }}
+th, td {{ border: 1px solid rgba(56, 189, 248, 0.4) !important; padding: 8px !important;}}
 h1, h2 {{
     background: linear-gradient(90deg, #38BDF8, #818CF8, #FBBF24);
     -webkit-background-clip: text;
@@ -590,7 +583,7 @@ with tab2:
     with sc2:
         total_out_of = st.number_input("💯 Jumla ya Alama:", min_value=10, max_value=200, value=20)
     marking_scheme = st.text_area("📝 Marking Scheme:", value=st.session_state.get("last_scheme", "")[:1500], height=80)
-    exam_photos = st.file_uploader("📷 Chagua Picha za Mitihani (Hadi 50):", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
+    exam_photos = st.file_uploader("📷 Chagua Picha / Screenshots za Mitihani (Hadi 50):", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True)
 
     if exam_photos and st.button(f"🤖 Sahihisha Karatasi {len(exam_photos)} & Kagua Wizi wa Mtihani", use_container_width=True):
         raw_results = []
