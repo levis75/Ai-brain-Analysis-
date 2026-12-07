@@ -258,10 +258,9 @@ def get_curriculum_grade(score, country, level):
     if "Canada" in country:
         return "Level 4 (A)" if score >= 80 else "Level 3 (B)" if score >= 70 else "Level 2 (C)" if score >= 60 else "Level 1 (D)" if score >= 50 else "R (<50%)"
     return "A (4.0)" if score >= 90 else "B (3.0)" if score >= 80 else "C (2.0)" if score >= 70 else "D (1.0)" if score >= 60 else "F"
-
 def draw_exam_diagram(subject_txt, specific_topic_txt):
-    def draw_exam_diagram(subject_txt, specific_topic_txt):
     img = Image.new("RGB", (880, 340), (255, 255, 255))
+    
     d = ImageDraw.Draw(img)
     try:
         font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
