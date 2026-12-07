@@ -20,7 +20,10 @@ def get_bg_css():
         }}
         """
     return """
-    [data-testid="stAppViewContainer"], .stApp {{
+    [data-testid="stAppViewContainer"], .stApp {
+        background: radial-gradient(circle at top right, #1E1B4B 0%, #0B1120 45%, #050811 100%) !important;
+    }
+    """
 st.markdown(f"""
 <style>
 {get_bg_css()}
