@@ -260,6 +260,7 @@ def get_curriculum_grade(score, country, level):
     return "A (4.0)" if score >= 90 else "B (3.0)" if score >= 80 else "C (2.0)" if score >= 70 else "D (1.0)" if score >= 60 else "F"
 
 def draw_exam_diagram(subject_txt, specific_topic_txt):
+    def draw_exam_diagram(subject_txt, specific_topic_txt):
     img = Image.new("RGB", (880, 340), (255, 255, 255))
     d = ImageDraw.Draw(img)
     try:
@@ -269,38 +270,77 @@ def draw_exam_diagram(subject_txt, specific_topic_txt):
         font_lg = ImageFont.load_default()
         font_md = ImageFont.load_default()
 
+    subj_low = subject_txt.lower()
     q_txt = (subject_txt + " " + specific_topic_txt).lower()
-    if any(k in q_txt for k in ["net", "topo", "lan", "wan", "rout", "switch", "server"]):
-        d.rectangle([380, 35, 500, 95], fill=(30, 41, 59), outline=(15, 23, 42), width=3)
-        d.ellipse([395, 140, 485, 190], fill=(56, 189, 248), outline=(15, 23, 42), width=3)
-        d.line([(440, 95), (440, 140)], fill=(15, 23, 42), width=4)
-        for nx in range(220, 700, 220):
-            d.line([(440, 190), (nx, 245)], fill=(15, 23, 42), width=3)
-            d.rectangle([nx - 45, 245, nx + 45, 290], fill=(148, 163, 184), outline=(15, 23, 42), width=3)
-        pts = [("A", (250, 65), (380, 65)), ("B", (610, 165), (485, 165)), ("C", (760, 265), (705, 265))]
-    elif any(k in q_txt for k in ["cpu", "arch", "memor", "alu", "control", "process", "operat"]):
-        d.rectangle([240, 45, 640, 285], fill=(241, 245, 249), outline=(15, 23, 42), width=4)
-        d.rectangle([270, 70, 430, 150], fill=(186, 230, 253), outline=(15, 23, 42), width=3)
-        d.rectangle([270, 175, 430, 255], fill=(253, 230, 138), outline=(15, 23, 42), width=3)
-        d.rectangle([465, 70, 610, 255], fill=(187, 247, 208), outline=(15, 23, 42), width=3)
-        pts = [("A", (150, 110), (270, 110)), ("B", (150, 215), (270, 215)), ("C", (730, 160), (610, 160))]
-    elif any(k in q_txt for k in ["ict", "comp", "hard", "input", "output", "device"]):
-        d.rounded_rectangle([190, 45, 460, 215], radius=12, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
-        d.rectangle([208, 62, 442, 195], fill=(56, 189, 248))
-        d.rounded_rectangle([510, 45, 645, 265], radius=10, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
-        d.rounded_rectangle([190, 245, 460, 285], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
-        pts = [("A", (110, 125), (190, 125)), ("B", (730, 155), (645, 155)), ("C", (110, 265), (190, 265))]
-    elif any(k in q_txt for k in ["cell", "plant", "leaf", "photo", "organel", "bio"]):
+
+    if any(k in subj_low for k in ["math", "geom", "trig", "alg", "calc", "stat"]):
+        if any(k in q_txt for k in ["circ", "rad", "diam", "chord", "arc", "sect"]):
+            d.ellipse([290, 45, 590, 295], fill=(239, 246, 255), outline=(15, 23, 42), width=4)
+            d.ellipse([435, 165, 445, 175], fill=(15, 23, 42))
+            d.line([(440, 170), (590, 170)], fill=(220, 38, 38), width=4)
+            d.line([(310, 100), (570, 240)], fill=(2, 132, 199), width=4)
+            pts = [("A", (200, 170), (440, 170)), ("B", (680, 170), (530, 170)), ("C", (680, 240), (510, 210))]
+        else:
+            d.polygon([(440, 50), (250, 285), (630, 285)], fill=(254, 249, 195), outline=(15, 23, 42), width=4)
+            d.line([(440, 50), (440, 285)], fill=(2, 132, 199), width=3)
+            d.rectangle([440, 265, 460, 285], outline=(15, 23, 42), width=2)
+            pts = [("A", (440, 25), (440, 50)), ("B", (215, 285), (250, 285)), ("C", (665, 285), (630, 285))]
+
+    elif any(k in subj_low for k in ["phys", "elec", "mech", "eng", "auto", "build"]):
+        # Electrical Circuit / Engineering Setup
+        d.rectangle([230, 65, 650, 275], outline=(15, 23, 42), width=4)
+        d.rectangle([380, 45, 500, 85], fill=(253, 224, 71), outline=(15, 23, 42), width=3)
+        d.ellipse([620, 140, 680, 200], fill=(186, 230, 253), outline=(15, 23, 42), width=3)
+        d.line([(205, 155), (255, 155)], fill=(220, 38, 38), width=5)
+        d.line([(215, 175), (245, 175)], fill=(15, 23, 42), width=5)
+        pts = [("A", (130, 165), (215, 165)), ("B", (440, 20), (440, 45)), ("C", (750, 170), (680, 170))]
+
+    elif any(k in subj_low for k in ["chem", "lab", "biochem"]):
+        # Chemistry Titration / Apparatus Setup
+        d.line([(280, 35), (280, 295)], fill=(15, 23, 42), width=6)
+        d.line([(230, 295), (360, 295)], fill=(15, 23, 42), width=6)
+        d.rectangle([415, 35, 445, 165], fill=(224, 242, 254), outline=(15, 23, 42), width=3)
+        d.line([(280, 95), (415, 95)], fill=(15, 23, 42), width=4)
+        d.polygon([(380, 290), (480, 290), (450, 195), (410, 195)], fill=(186, 230, 253), outline=(15, 23, 42), width=4)
+        pts = [("A", (550, 80), (445, 80)), ("B", (180, 95), (280, 95)), ("C", (550, 250), (465, 250))]
+
+    elif any(k in subj_low for k in ["geo", "env", "earth", "climat"]):
+        # Geography Relief / Mountain & River Cross-Section
+        d.polygon([(180, 285), (320, 75), (460, 220), (580, 140), (720, 285)], fill=(187, 247, 208), outline=(20, 83, 45), width=4)
+        d.ellipse([435, 205, 485, 230], fill=(56, 189, 248), outline=(2, 132, 199), width=2)
+        pts = [("A", (320, 40), (320, 75)), ("B", (460, 165), (460, 205)), ("C", (670, 180), (630, 200))]
+
+    elif any(k in subj_low for k in ["bus", "econ", "comm", "acc", "fin"]):
+        # Economics Supply & Demand Curves
+        d.line([(240, 50), (240, 285)], fill=(15, 23, 42), width=4)
+        d.line([(240, 285), (650, 285)], fill=(15, 23, 42), width=4)
+        d.line([(270, 80), (600, 255)], fill=(220, 38, 38), width=4)
+        d.line([(270, 255), (600, 80)], fill=(2, 132, 199), width=4)
+        pts = [("A", (640, 75), (600, 80)), ("B", (435, 120), (435, 168)), ("C", (640, 255), (600, 255))]
+
+    elif any(k in subj_low for k in ["ict", "comp", "tech"]):
+        if any(k in q_txt for k in ["net", "topo", "lan", "wan", "rout", "switch"]):
+            d.rectangle([380, 35, 500, 95], fill=(30, 41, 59), outline=(15, 23, 42), width=3)
+            d.ellipse([395, 140, 485, 190], fill=(56, 189, 248), outline=(15, 23, 42), width=3)
+            d.line([(440, 95), (440, 140)], fill=(15, 23, 42), width=4)
+            for nx in range(220, 700, 220):
+                d.line([(440, 190), (nx, 245)], fill=(15, 23, 42), width=3)
+                d.rectangle([nx - 45, 245, nx + 45, 290], fill=(148, 163, 184), outline=(15, 23, 42), width=3)
+            pts = [("A", (250, 65), (380, 65)), ("B", (610, 165), (485, 165)), ("C", (760, 265), (705, 265))]
+        else:
+            d.rounded_rectangle([190, 45, 460, 215], radius=12, fill=(30, 41, 59), outline=(15, 23, 42), width=4)
+            d.rectangle([208, 62, 442, 195], fill=(56, 189, 248))
+            d.rounded_rectangle([510, 45, 645, 265], radius=10, fill=(51, 65, 85), outline=(15, 23, 42), width=4)
+            d.rounded_rectangle([190, 245, 460, 285], radius=8, fill=(100, 116, 139), outline=(15, 23, 42), width=3)
+            pts = [("A", (110, 125), (190, 125)), ("B", (730, 155), (645, 155)), ("C", (110, 265), (190, 265))]
+
+    elif any(k in subj_low for k in ["bio", "agri", "bot", "zool", "med", "nurs", "health"]):
         d.rectangle([250, 45, 630, 285], fill=(187, 247, 208), outline=(20, 83, 45), width=6)
         d.ellipse([365, 105, 515, 235], fill=(186, 230, 253), outline=(2, 132, 199), width=3)
         d.ellipse([290, 90, 355, 150], fill=(185, 28, 28), outline=(127, 29, 29), width=3)
         d.ellipse([530, 190, 595, 240], fill=(21, 128, 61), outline=(20, 83, 45), width=2)
         pts = [("A", (150, 120), (290, 120)), ("B", (730, 170), (515, 170)), ("C", (730, 225), (595, 220))]
-    elif any(k in q_txt for k in ["heart", "blood", "circul", "lung", "resp", "digest"]):
-        d.ellipse([290, 55, 590, 285], fill=(254, 202, 202), outline=(185, 28, 28), width=6)
-        d.line([(440, 55), (440, 285)], fill=(153, 27, 27), width=5)
-        d.line([(290, 170), (590, 170)], fill=(153, 27, 27), width=4)
-        pts = [("A", (160, 115), (340, 115)), ("B", (720, 115), (540, 115)), ("C", (720, 235), (530, 235))]
+
     else:
         d.polygon([(330, 285), (550, 285), (480, 125), (400, 125)], fill=(186, 230, 253), outline=(15, 23, 42), width=4)
         d.rectangle([400, 55, 480, 125], fill=(224, 242, 254), outline=(15, 23, 42), width=4)
@@ -311,9 +351,8 @@ def draw_exam_diagram(subject_txt, specific_topic_txt):
         d.line([(lx, ly), (tx, ty)], fill=(220, 38, 38), width=4)
         d.ellipse([lx - 20, ly - 20, lx + 20, ly + 20], fill=(220, 38, 38))
         d.text((lx - 8, ly - 12), lbl, fill=(255, 255, 255), font=font_lg)
-    d.text((25, 310), f"Fig: {specific_topic_txt[:55].title()}", fill=(15, 23, 42), font=font_md)
+    d.text((25, 310), f"Fig: {subject_txt.title()} — {specific_topic_txt[:45].title()}", fill=(15, 23, 42), font=font_md)
     return img
-
 def img_to_b64(uploaded_file):
     img = Image.open(uploaded_file).convert("RGB")
     img.thumbnail((1200, 1200))
@@ -463,7 +502,7 @@ with tab1:
         include_diagram = st.checkbox("🖼️ Weka Michoro / Diagrams Kwenye Mtihani", value=(not is_text_subject))
         
     is_text_subject = any(w in (gen_subj + " " + exam_format_choice).lower() for w in text_only_subjects)
-
+    text_only_subjects = ["eng", "kisw", "composition", "insha", "fasihi", "lit", "hist", "cre", "ire", "law", "relig", "french", "german", "arabic"]
     students_db = get_students(st.session_state.login_id)
     stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
     selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi (au General):", stu_options)
@@ -497,7 +536,8 @@ with tab1:
         rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
 
         diag_rule = f"Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept. Immediately BEFORE each selected diagram question, output [[DRAW:TOPIC_KEYWORD]] on its own line replacing TOPIC_KEYWORD with the sub-topic, and ask students to identify parts A, B, and C, state their functions, and explain practical applications." if (include_diagram and not is_text_subject) else "DO NOT include any [[DRAW:...]] tags or diagram questions in this exam."
-        diag_rule = f"MANDATORY DIAGRAM RULE: You MUST include exactly 2 visual diagram questions in this exam based on ({gen_topic}). Immediately BEFORE the first diagram question, output [[DRAW:{gen_subj} Hardware/Structure]] on its own line. Immediately BEFORE the second diagram question, output [[DRAW:{gen_subj} Network/System]] on its own line. Ask students to identify parts A, B, and C and state their functions." if include_diagram else "DO NOT include any [[DRAW:...]] tags or diagram questions in this exam."
+        diag_rule = f"MANDATORY DIAGRAM RULE: Include 2 visual diagram questions strictly matching the subject ({gen_subj}) and topics ({gen_topic}). Immediately BEFORE the first diagram question, output [[DRAW:Triangle or Geometry Diagram 1]] (if Maths) or [[DRAW:{gen_subj} Diagram 1]] on its own line. Immediately BEFORE the second diagram question, output [[DRAW:Circle or Geometry Diagram 2]] (if Maths) or [[DRAW:{gen_subj} Diagram 2]] on its own line. Write clean math symbols like ∠A = 48°, x², ÷, × (NEVER use raw LaTeX backslashes like \\angle or \\circ)." if include_diagram else "DO NOT include any [[DRAW:...]] tags. Write clean math symbols like ∠A = 48°, x², ÷, × (NEVER use raw LaTeX backslashes)."
+        
         
         exam_prompt = f"""
         You are a Chief National Examiner & Senior Academic Professor setting a zero-error examination for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by **{st.session_state.full_name}**.
