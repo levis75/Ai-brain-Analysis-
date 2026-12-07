@@ -428,38 +428,77 @@ with tab1:
     students_db = get_students(st.session_state.login_id)
     stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
     selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi (au General):", stu_options)
-
     b_col1, b_col2 = st.columns(2)
     gen_single_btn = b_col1.button("✨ Tengeneza Mtihani & Hifadhi Kwenye Akaunti", use_container_width=True)
     gen_auto_btn = b_col2.button(f"⚡ AUTO-GENERATE DARASA ZIMA ({len(students_db)} Students)", use_container_width=True)
-
     if gen_single_btn or gen_auto_btn:
         max_sc = "100" if ("TVET" in exam_format_choice or "University" in exam_format_choice or "CDACC" in exam_format_choice or "UBTEB" in exam_format_choice or "NECTA" in exam_format_choice) else ("40" if "PRACTICAL" in exam_format_choice else "80")
-        country_blueprints = {
-            "Kenya": "Follow official KNEC / KICD (CBC, KCSE, or TVET) exam structure, Kenyan context/examples, and KNEC marking rubrics.",
-            "Uganda": "Follow official UNEB / UBTEB (PLE, UCE, UACE, or TVET) exam format with Section A and Section B and Ugandan context.",
-            "Tanzania": "Follow official NECTA / VETA (PSLE, CSEE, ACSEE) exam structure divided into Sehemu A, Sehemu B, and Sehemu C.",
-            "Nigeria": "Follow official WAEC / NECO (WASSCE) exam structure with Paper 1 (Objective A-D) and Paper 2 (Theory/Essay).",
-            "South Africa": "Follow official DBE (CAPS / NSC) exam paper format with Question 1 Multiple Choice followed by structured questions.",
-            "UK": "Follow official UK GCSE / A-Level (AQA/Edexcel) structure with command words and level-based mark schemes.",
-            "USA": "Follow official USA Common Core / AP exam format with Part I Multiple Choice and Part II Free-Response Questions.",
-            "China": "Follow official China National Curriculum / Gaokao style with Section I Multiple Choice and Section II Analytical Problem Solving.",
-            "India": "Follow official CBSE / ICSE board pattern: Section A MCQs, Section B Short Answer, Section C Long Answer, Section D Case-Study.",
-            "Canada": "Follow official Canadian Provincial Curriculum assessment structure."
-        }
-        selected_blueprint = country_blueprints.get(active_c_key, country_blueprints["Kenya"])
+        diag_rule = f"Where a visual diagram genuinely tests the specific question you just wrote on ({gen_topic}), synthesize a brand-new, clean inline SVG (width='620' height='260' viewBox='0 0 620 260') on a white canvas (<rect width='620' height='260' fill='#ffffff' stroke='#000000' stroke-width='2'/>) depicting ONLY the exact object or figure in that question, wrapped strictly between [[SVG_START]] and [[SVG_END]] immediately BEFORE its question." if include_diagram else "DO NOT include any [[SVG_START]] tags or diagrams."
 
-        level_rigor = {
-            "1. Primary School": "PRIMARY LEVEL (Ages 6-12): Clear, simple language and foundational competency questions.",
-            "2. Junior Secondary": "JUNIOR SECONDARY LEVEL (Grades 7-9): Applied scenarios and structured competency tasks.",
-            "3. High School": "HIGH SCHOOL NATIONAL EXAM LEVEL: Rigorous national examination verbs and standard syllabus depth.",
-            "4. TVET / College": "TVET / TECHNICAL COLLEGE LEVEL: Hands-on technical procedures, industry standards, diagnostics, and practical competence.",
-            "5. University": "UNIVERSITY DEGREE LEVEL: Deep theoretical mastery, critical evaluation, complex problem-solving, and academic rigor."
-        }
-        rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
+        exam_prompt = f"You are a Senior National Examiner setting an original, zero-error examination for {st.session_state.school_name} ({country} - {edu_level}), prepared by {st.session_state.full_name}. Exam Title: {custom_exam_name} | Board/Format: {exam_format_choice} | Subject: {gen_subj} ({paper_code}) | Duration: {exam_duration}. Teacher's Covered Topics (Derive ALL questions strictly from these topics): {gen_topic}. RULES: 1. Think from first principles for 100% accuracy. 2. Output clean Unicode math symbols directly without raw LaTeX backslashes. 3. Do NOT print the top candidate/school header box; begin directly at Question 1. 4. Provide dotted answer lines and exact right-margin marks. 5. {diag_rule} 6. Total Questions: {gen_q_count}. After '---' at the end, provide a verified OFFICIAL MARKING SCHEME."
 
-        diag_rule = f"AUTONOMOUS DIAGRAM SYNTHESIS: Reason strictly from the teacher's exact subject ({gen_subj}) and topics ({gen_topic}). Where a visual diagram genuinely tests the specific question you just wrote, synthesize a brand-new, clean inline SVG (width='620' height='260' viewBox='0 0 620 260') on a white canvas (<rect width='620' height='260' fill='#ffffff' stroke='#000000' stroke-width='2'/>) that depicts ONLY the exact object, apparatus, organism, or geometric figure described in that question, with accurate labels. Wrap each SVG strictly between [[SVG_START]] and [[SVG_END]] immediately BEFORE its question. Never repeat a diagram." if include_diagram else "DO NOT include any [[SVG_START]] tags or diagrams in this exam."
-        exam_prompt = f"You are a Senior National Examiner setting an original, zero-error examination for {st.session_state.school_name} ({country} - {edu_level}), prepared by {st.session_state.full_name}. Exam Title: {custom_exam_name} | Board/Format: {exam_format_choice} | Subject: {gen_subj} ({paper_code}) | Duration: {exam_duration}. Academic Calibration: {rigor_instruction}. Curriculum Standard: {selected_blueprint}. Teacher's Covered Topics (Derive ALL questions strictly from these topics): {gen_topic}. RULES: 1. Think from first principles for 100% accuracy. 2. Output clean Unicode math symbols directly without raw LaTeX backslashes. 3. Do NOT print the top candidate/school header box; begin directly at Question 1. 4. Provide dotted answer lines and exact right-margin marks. 5. {diag_rule} 6. Total Questions: {gen_q_count}. After '---' at the end, provide a verified OFFICIAL MARKING SCHEME."
+        with st.spinner(f"AI inatunga mtihani wa {active_c_key} — {gen_subj}..."):
+            try:
+                er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.2, max_tokens=3000)
+                st.session_state.generated_exam_txt = er.choices[0].message.content
+                st.session_state.last_scheme = er.choices[0].message.content
+                st.session_state.active_board = exam_format_choice.split("(")[0].strip()
+                st.session_state.saved_max_sc = max_sc
+                st.session_state.auto_batch_mode = gen_auto_btn
+                exam_df_save = pd.DataFrame([{"Subject": gen_subj, "Code": paper_code, "Country": active_c_key, "Level": edu_level, "Exam_Paper": st.session_state.generated_exam_txt}])
+                save_exam_record(st.session_state.login_id, f"📝 [{active_c_key}] {gen_subj} ({paper_code}) - {custom_exam_name}", exam_df_save)
+                st.success(f"✅ Mtihani wa {active_c_key} umetengenezwa na kuhifadhiwa kwenye 'Tab 4: Matokeo Yangu'!")
+            except Exception as e:
+                st.error(f"⚠️ Tatizo la mtandao/API: {e}")
+
+    if "generated_exam_txt" in st.session_state:
+        c_name_val = "____________________________________"
+        c_idx_val = "__________________"
+        if "General" not in selected_stu_label:
+            idx_s = stu_options.index(selected_stu_label) - 1
+            s_rec = students_db[idx_s]
+            c_name_val = s_rec[2]
+            c_idx_val = s_rec[1]
+
+        st.markdown(f"""
+        <div style="background:#FFFFFF; color:#000000; padding:22px; border:2px solid #000000; border-radius:6px; font-family:'Times New Roman', Times, serif;">
+            <p style="margin:0; font-size:14px; color:#000000 !important; text-shadow:none !important;"><b>CANDIDATE NAME:</b> {c_name_val} &nbsp;&nbsp;&nbsp; <b>ADM / INDEX NO:</b> {c_idx_val} &nbsp;&nbsp;&nbsp; <b>CLASS:</b> {class_name}</p>
+            <p style="margin:6px 0 12px 0; font-size:14px; color:#000000 !important; text-shadow:none !important;"><b>DATE:</b> ______________ &nbsp;&nbsp; <b>SIGNATURE:</b> ______________ &nbsp;&nbsp; <b>TIME:</b> {exam_duration}</p>
+            <h3 style="text-align:center; color:#000000 !important; text-shadow:none !important; margin:6px 0;">{st.session_state.school_name.upper()}</h3>
+            <p style="text-align:center; margin:0; font-weight:bold; color:#000000 !important; text-shadow:none !important;">{custom_exam_name.upper()} — {st.session_state.get('active_board', '')}</p>
+            <p style="text-align:center; margin:4px 0 10px 0; color:#000000 !important; text-shadow:none !important;"><b>UNIT / SUBJECT:</b> {paper_code} — {gen_subj.upper()} &nbsp;|&nbsp; <b>EXAMINER:</b> {st.session_state.full_name}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        exam_body = st.session_state.generated_exam_txt
+        clean_body = exam_body.replace(r"\angle", "∠").replace(r"\circ", "°").replace(r"\theta", "θ").replace(r"\text{", "").replace("}", "")
+        svg_parts = re.split(r"(\[\[SVG_START\]\].*?\[\[SVG_END\]\])", clean_body, flags=re.DOTALL)
+        html_with_imgs = ""
+        for part in svg_parts:
+            if part.startswith("[[SVG_START]]") and part.endswith("[[SVG_END]]"):
+                svg_code = part.replace("[[SVG_START]]", "").replace("[[SVG_END]]", "").strip()
+                st.markdown(f'<div style="background:#FFFFFF; padding:10px; border-radius:8px; text-align:center; margin:10px 0;">{svg_code}</div>', unsafe_allow_html=True)
+                html_with_imgs += f'<div style="text-align:center; margin:12px 0;">{svg_code}</div>'
+            else:
+                st.markdown(part)
+                html_with_imgs += part.split("---")[0].replace("\n", "<br>")
+
+        target_students = students_db if (st.session_state.get("auto_batch_mode") and students_db) else [(0, c_idx_val, c_name_val, class_name, "")]
+        pages_html = ""
+        for _, s_idx, s_nm, s_cls, _ in target_students:
+            pages_html += f"""
+            <div style="page-break-after: always; padding: 25px; font-family: 'Times New Roman', serif; color: #000;">
+                <div style="border: 2px solid #000; padding: 15px; margin-bottom: 15px;">
+                    <p><b>CANDIDATE NAME:</b> {s_nm} &nbsp;&nbsp; <b>ADM/INDEX NO:</b> {s_idx} &nbsp;&nbsp; <b>CLASS:</b> {s_cls}</p>
+                    <p><b>DATE:</b> ____________ &nbsp;&nbsp; <b>SIGNATURE:</b> ____________ &nbsp;&nbsp; <b>TIME:</b> {exam_duration}</p>
+                    <h2 style="text-align:center; margin:5px 0;">{st.session_state.school_name.upper()}</h2>
+                    <p style="text-align:center; font-weight:bold;">{custom_exam_name.upper()} | {paper_code}: {gen_subj.upper()}</p>
+                </div>
+                <div>{html_with_imgs}</div>
+            </div>
+            """
+        full_doc = f"<html><head><meta charset='utf-8'></head><body>{pages_html}</body></html>"
+        st.download_button(f"🖨️ Pakua Karatasi Rasmi Tayari Ku-Print ({len(target_students)} Papers • .HTML)", data=full_doc.encode("utf-8"), file_name=f"Exam_{paper_code.replace('/','_')}_{gen_subj}.html", mime="text/html", use_container_width=True)  
 with tab2:
     st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
     sc1, sc2 = st.columns(2)
