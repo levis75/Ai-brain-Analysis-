@@ -470,32 +470,118 @@ with tab1:
     b_col1, b_col2 = st.columns(2)
     gen_single_btn = b_col1.button("✨ Tengeneza Mtihani & Hifadhi Kwenye Akaunti", use_container_width=True)
     gen_auto_btn = b_col2.button(f"⚡ AUTO-GENERATE DARASA ZIMA ({len(students_db)} Students)", use_container_width=True)
-
     if gen_single_btn or gen_auto_btn:
         max_sc = "100" if ("TVET" in exam_format_choice or "University" in exam_format_choice or "CDACC" in exam_format_choice or "UBTEB" in exam_format_choice or "NECTA" in exam_format_choice) else ("40" if "PRACTICAL" in exam_format_choice else "80")
         country_blueprints = {
             "Kenya": "Follow official KNEC / KICD (CBC, KCSE, or TVET) exam structure, Kenyan context/examples, and KNEC marking rubrics.",
             "Uganda": "Follow official UNEB / UBTEB (PLE, UCE, UACE, or TVET) exam format with Section A and Section B and Ugandan context.",
-            "Tanzania": "Follow official NECTA / VETA (PSLE, CSEE, ACSEE) exam structure divided into Sehemu A, Sehemu B, and Sehemu C (in Kiswahili if Kiswahili/Civics/History, or English for Science/Math).",
-            "Nigeria": "Follow official WAEC / NECO (WASSCE) exam structure with Paper 1 (Objective A-D) and Paper 2 (Theory/Essay) using Nigerian/West African context.",
-            "South Africa": "Follow official DBE (CAPS / NSC) exam paper format with Question 1 Multiple Choice followed by structured data-response questions.",
-            "UK": "Follow official UK GCSE / A-Level (AQA/Edexcel) structure with command words (State, Describe, Explain, Evaluate [6 marks]) and level-based mark schemes.",
-            "USA": "Follow official USA Common Core / AP exam format with Part I Multiple Choice and Part II Free-Response Questions (FRQ).",
-            "China": "Follow official China National Curriculum / Gaokao style with Section I Multiple Choice (选择题) and Section II Analytical Problem Solving (解答题).",
-            "India": "Follow official CBSE / ICSE board pattern: Section A (MCQs & Assertion-Reasoning), Section B (Short Answer), Section C (Long Answer), Section D (Case-Study based).",
-            "Canada": "Follow official Canadian Provincial Curriculum assessment structure covering Knowledge/Understanding, Thinking, Communication, and Application."
+            "Tanzania": "Follow official NECTA / VETA (PSLE, CSEE, ACSEE) exam structure divided into Sehemu A, Sehemu B, and Sehemu C.",
+            "Nigeria": "Follow official WAEC / NECO (WASSCE) exam structure with Paper 1 (Objective A-D) and Paper 2 (Theory/Essay).",
+            "South Africa": "Follow official DBE (CAPS / NSC) exam paper format with Question 1 Multiple Choice followed by structured questions.",
+            "UK": "Follow official UK GCSE / A-Level (AQA/Edexcel) structure with command words and level-based mark schemes.",
+            "USA": "Follow official USA Common Core / AP exam format with Part I Multiple Choice and Part II Free-Response Questions.",
+            "China": "Follow official China National Curriculum / Gaokao style with Section I Multiple Choice and Section II Analytical Problem Solving.",
+            "India": "Follow official CBSE / ICSE board pattern: Section A MCQs, Section B Short Answer, Section C Long Answer, Section D Case-Study.",
+            "Canada": "Follow official Canadian Provincial Curriculum assessment structure."
         }
         selected_blueprint = country_blueprints.get(active_c_key, country_blueprints["Kenya"])
 
         level_rigor = {
-            "1. Primary School": "PRIMARY LEVEL (Ages 6-12): Use clear, simple language, relatable everyday examples, and foundational competency questions.",
-            "2. Junior Secondary": "JUNIOR SECONDARY LEVEL (Grades 7-9): Focus on applied scenarios, critical thinking, and structured competency-based tasks.",
-            "3. High School": "HIGH SCHOOL NATIONAL EXAM LEVEL: Use rigorous national examination verbs (State, Explain, Distinguish, Account for, Calculate) and standard syllabus depth.",
-            "4. TVET / College": "TVET / TECHNICAL COLLEGE LEVEL: Emphasize hands-on technical procedures, industry standards, diagnostics, safety, and practical competence.",
-            "5. University": "UNIVERSITY DEGREE LEVEL: Demand deep theoretical mastery, critical evaluation, complex problem-solving, derivations, case-study synthesis, and academic rigor."
+            "1. Primary School": "PRIMARY LEVEL (Ages 6-12): Clear, simple language and foundational competency questions.",
+            "2. Junior Secondary": "JUNIOR SECONDARY LEVEL (Grades 7-9): Applied scenarios and structured competency tasks.",
+            "3. High School": "HIGH SCHOOL NATIONAL EXAM LEVEL: Rigorous national examination verbs and standard syllabus depth.",
+            "4. TVET / College": "TVET / TECHNICAL COLLEGE LEVEL: Hands-on technical procedures, industry standards, diagnostics, and practical competence.",
+            "5. University": "UNIVERSITY DEGREE LEVEL: Deep theoretical mastery, critical evaluation, complex problem-solving, and academic rigor."
         }
         rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
+
         diag_rule = f"Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept. Immediately BEFORE each selected diagram question, output [[DRAW:TOPIC_KEYWORD]] on its own line replacing TOPIC_KEYWORD with the sub-topic, and ask students to identify parts A, B, and C, state their functions, and explain practical applications." if (include_diagram and not is_text_subject) else "DO NOT include any [[DRAW:...]] tags or diagram questions in this exam."
+
+        exam_prompt = f"""
+        You are a Chief National Examiner & Senior Academic Professor setting a zero-error examination for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by **{st.session_state.full_name}**.
+        Exam Title: **{custom_exam_name}** | Format/Board: **{exam_format_choice}**
+        Subject / Course Unit: **{gen_subj}** ({paper_code}) | Duration: **{exam_duration}**
+        ACADEMIC LEVEL CALIBRATION: {rigor_instruction}
+        NATIONAL CURRICULUM STANDARD: {selected_blueprint}
+        TOPICS COVERED BY TEACHER (Set ALL questions strictly from these topics):
+        {gen_topic}
+
+        STRICT QUALITY & ZERO-ERROR RULES:
+        1. Think step-by-step: verify every formula, calculation, scientific fact, and grammar rule so there are ZERO errors.
+        2. Do NOT print the top name/school header (the app renders the official exam header box automatically). Start directly from the first Section or Question 1!
+        3. Include dotted answer lines (`................................................................................`) where candidates write answers, and show exact marks at the right margin like `(2 marks)` or `(5 marks)`.
+        4. {diag_rule}
+        5. Total Questions: {gen_q_count}. At the very bottom after `---`, provide a **100% VERIFIED OFFICIAL MARKING SCHEME** with step-by-step solutions and exact mark allocation.
+        """
+        with st.spinner(f"AI inafikiri kwa kina na kutunga mtihani sahihi wa {active_c_key} — {edu_level} ({gen_subj})..."):
+            er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.2, max_tokens=2800)
+            st.session_state.generated_exam_txt = er.choices[0].message.content
+            st.session_state.last_scheme = er.choices[0].message.content
+            st.session_state.has_diag = (include_diagram and not is_text_subject)
+            st.session_state.active_board = exam_format_choice.split("(")[0].strip()
+            st.session_state.saved_max_sc = max_sc
+            st.session_state.auto_batch_mode = gen_auto_btn
+            exam_df_save = pd.DataFrame([{"Subject": gen_subj, "Code": paper_code, "Country": active_c_key, "Level": edu_level, "Exam_Paper": st.session_state.generated_exam_txt}])
+            save_exam_record(st.session_state.login_id, f"📝 [{active_c_key}] {gen_subj} ({paper_code}) - {custom_exam_name}", exam_df_save)
+            st.success(f"✅ Mtihani wa {active_c_key} umetengenezwa na kuhifadhiwa kwenye 'Tab 4: Matokeo Yangu'!")
+
+    if "generated_exam_txt" in st.session_state:
+        c_name_val = "____________________________________"
+        c_idx_val = "__________________"
+        if "General" not in selected_stu_label:
+            idx_s = stu_options.index(selected_stu_label) - 1
+            s_rec = students_db[idx_s]
+            c_name_val = s_rec[2]
+            c_idx_val = s_rec[1]
+
+        max_s_disp = st.session_state.get("saved_max_sc", "100")
+        st.markdown(f"""
+        <div style="background:#FFFFFF; color:#000000; padding:22px; border:2px solid #000000; border-radius:6px; font-family:'Times New Roman', Times, serif;">
+            <p style="margin:0; font-size:14px;"><b>CANDIDATE NAME:</b> {c_name_val} &nbsp;&nbsp;&nbsp; <b>ADM / INDEX NO:</b> {c_idx_val} &nbsp;&nbsp;&nbsp; <b>CLASS:</b> {class_name}</p>
+            <p style="margin:6px 0 12px 0; font-size:14px;"><b>DATE:</b> ______________ &nbsp;&nbsp; <b>SIGNATURE:</b> ______________ &nbsp;&nbsp; <b>TIME:</b> {exam_duration}</p>
+            <h3 style="text-align:center; color:#000000 !important; text-shadow:none !important; margin:6px 0;">{st.session_state.school_name.upper()}</h3>
+            <p style="text-align:center; margin:0; font-weight:bold;">{custom_exam_name.upper()} — {st.session_state.get('active_board', '')}</p>
+            <p style="text-align:center; margin:4px 0 10px 0;"><b>UNIT / SUBJECT:</b> {paper_code} — {gen_subj.upper()} &nbsp;|&nbsp; <b>EXAMINER:</b> {st.session_state.full_name}</p>
+            <table style="width:100%; border-collapse:collapse; color:#000000; font-size:13px;" border="1">
+                <tr><th colspan="3" style="padding:5px; text-align:center;">FOR EXAMINERS USE ONLY</th></tr>
+                <tr><th style="padding:5px;">QUESTIONS</th><th style="padding:5px;">MAX. SCORE</th><th style="padding:5px;">CANDIDATE'S SCORE</th></tr>
+                <tr><td style="padding:6px; text-align:center;">1 – {gen_q_count}</td><td style="padding:6px; text-align:center;">{max_s_disp}</td><td style="padding:6px;"></td></tr>
+            </table>
+        </div>
+        """, unsafe_allow_html=True)
+
+        exam_body = st.session_state.generated_exam_txt
+        tokens = re.split(r"(\[\[DRAW:.*?\]\])", exam_body)
+        html_with_imgs = ""
+        for tok in tokens:
+            if tok.startswith("[[DRAW:") and tok.endswith("]]"):
+                sub_top = tok[7:-2].strip()
+                if st.session_state.get("has_diag"):
+                    diag_img = draw_exam_diagram(gen_subj, sub_top)
+                    st.image(diag_img, use_container_width=True)
+                    buf_d = io.BytesIO()
+                    diag_img.save(buf_d, format="PNG")
+                    b64_d = base64.b64encode(buf_d.getvalue()).decode("utf-8")
+                    html_with_imgs += f'<div style="text-align:center;margin:12px 0;"><img src="data:image/png;base64,{b64_d}" style="max-width:95%;border:1px solid #000;"/></div>'
+            else:
+                st.markdown(tok)
+                html_with_imgs += tok.split("---")[0].replace("\n", "<br>")
+
+        target_students = students_db if (st.session_state.get("auto_batch_mode") and students_db) else [(0, c_idx_val, c_name_val, class_name, "")]
+        pages_html = ""
+        for _, s_idx, s_nm, s_cls, _ in target_students:
+            pages_html += f"""
+            <div style="page-break-after: always; padding: 25px; font-family: 'Times New Roman', serif; color: #000;">
+                <div style="border: 2px solid #000; padding: 15px; margin-bottom: 15px;">
+                    <p><b>CANDIDATE NAME:</b> {s_nm} &nbsp;&nbsp; <b>ADM/INDEX NO:</b> {s_idx} &nbsp;&nbsp; <b>CLASS:</b> {s_cls}</p>
+                    <p><b>DATE:</b> ____________ &nbsp;&nbsp; <b>SIGNATURE:</b> ____________ &nbsp;&nbsp; <b>TIME:</b> {exam_duration}</p>
+                    <h2 style="text-align:center; margin:5px 0;">{st.session_state.school_name.upper()}</h2>
+                    <p style="text-align:center; font-weight:bold;">{custom_exam_name.upper()} | {paper_code}: {gen_subj.upper()}</p>
+                </div>
+                <div>{html_with_imgs}</div>
+            </div>
+            """
+        full_doc = f"<html><head><meta charset='utf-8'></head><body>{pages_html}</body></html>"
 with tab2:
     st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
     sc1, sc2 = st.columns(2)
