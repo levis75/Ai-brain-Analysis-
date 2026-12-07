@@ -333,67 +333,65 @@ with tab1:
     st.subheader("📝 Global & National Exam Generator (First-Principles AI • Zero Templates)")
     country_formats = {
         "Kenya": [
-            "KNEC TVET / Diploma / Certificate (Section A: 40 Marks, Section B: 60 Marks)",
-            "CDACC / CBET Competency Assessment (Written + Practical Tasks)",
+            "KNEC KCSE / College — PRACTICAL EXAM (Science Lab / ICT / Agriculture / Home Science • 40 Marks)",
+            "KNEC TVET / Diploma / Certificate — Written Theory (Section A: 40 Marks, Section B: 60 Marks)",
+            "CDACC / CBET Practical & Competency Assessment (Workshop / Lab Observation + Oral)",
             "KCSE High School — Paper 1 (80 Marks • Short Structured)",
             "KCSE High School — Paper 2 (80 Marks • Structured + Essays)",
-            "KCSE / College — Paper 3 PRACTICAL EXAM (Apparatus & Table • 40 Marks)",
-            "KCSE English 101/3 (Composition & Set Books: The Samaritan, Silent Song)",
-            "KCSE Kiswahili 102/3 Fasihi (Ushairi, Nguu za Jadi, Bembea ya Maisha)",
-            "CBC Primary / Junior School — KPSEA / KJSEA (Competency Tasks)",
-            "University Senate Exam (Q1 Compulsory 30 Marks + Section B)"
+            "KCSE English 101/3 & Kiswahili 102/3 (Composition / Insha & Set Books)",
+            "CBC Primary / Junior School — KPSEA / KJSEA (Written + Practical Tasks)",
+            "University Senate Exam (Theory & Practical Lab Paper • 100 Marks)"
         ],
         "Uganda": [
-            "UNEB UCE / UACE — Paper 1 (Objective & Short Structured • 80 Marks)",
-            "UNEB UCE / UACE — Paper 2 (Long Structured & Essays • 80 Marks)",
-            "UNEB Science / ICT — Paper 3 PRACTICAL EXAM (40 Marks)",
-            "UNEB PLE Primary Leaving Examination (Section A & B • 100 Marks)",
-            "UBTEB Uganda TVET / Technical Diploma Exam (Section A & B • 100 Marks)",
+            "UNEB UCE / UACE — Paper 3 PRACTICAL EXAM (Biology, Chemistry, Physics, ICT, Agriculture • 40 Marks)",
+            "UNEB UCE / UACE — Paper 1 & 2 Theory (80 Marks)",
+            "UNEB PLE Primary Leaving Examination (100 Marks)",
+            "UBTEB Uganda TVET / Technical Workshop Practical & Theory Exam (100 Marks)",
             "Uganda University Senate Examination (Makerere / Kyambogo Standard)"
         ],
         "Tanzania": [
-            "NECTA CSEE / ACSEE — Sehemu A, B & C (100 Marks)",
-            "NECTA Practical Examination — Paper 2/3 (Apparatus & Observation Table • 50 Marks)",
-            "NECTA PSLE Primary Examination (Sehemu A & B • 50 Marks)",
-            "VETA / NACTE Tanzania TVET & College Assessment (100 Marks)",
+            "NECTA CSEE / ACSEE — Paper 2/3 PRACTICAL EXAM (Science Lab / ICT / Agriculture • 50 Marks)",
+            "NECTA CSEE / ACSEE — Sehemu A, B & C Theory (100 Marks)",
+            "NECTA PSLE Primary Examination (50 Marks)",
+            "VETA / NACTE Tanzania TVET Workshop Practical & Assessment (100 Marks)",
             "Tanzania University Examination (UDSM Standard • 100 Marks)"
         ],
         "Nigeria": [
-            "WAEC / NECO WASSCE — Paper 1 (Objective A-D) & Paper 2 (Theory/Essay)",
-            "WAEC / NECO — Paper 3 PRACTICAL / Alternative to Practical (50 Marks)",
-            "BECE Junior Secondary Examination (Objective & Theory)",
-            "NBTE Nigerian Polytechnic / TVET Examination (100 Marks)",
+            "WAEC / NECO WASSCE — Paper 3 PRACTICAL / Alternative to Practical (Science, ICT, Agric • 50 Marks)",
+            "WAEC / NECO WASSCE — Paper 1 (Objective) & Paper 2 (Theory/Essay)",
+            "BECE Junior Secondary Examination",
+            "NBTE Nigerian Polytechnic / TVET Practical & Theory Exam (100 Marks)",
             "Nigerian University Examination (NUC Standard • 100 Marks)"
         ],
         "South Africa": [
-            "DBE National Senior Certificate (NSC / CAPS — Paper 1 • 150 Marks)",
-            "DBE National Senior Certificate (NSC / CAPS — Paper 2 • 150 Marks)",
-            "CAPS Practical Assessment Task (PAT / Lab Exam • 50 Marks)",
-            "DHET TVET College NATED (N1–N6) Examination (100 Marks)",
+            "DBE CAPS Practical Assessment Task (PAT / Science, CAT, IT, Engineering Lab Exam • 50 Marks)",
+            "DBE National Senior Certificate (NSC / CAPS — Paper 1 & 2 • 150 Marks)",
+            "DHET TVET College NATED (N1–N6) Practical & Theory Exam (100 Marks)",
             "South African University Examination (100 Marks)"
         ],
         "UK": [
-            "UK GCSE / IGCSE (AQA / Edexcel — Foundation & Higher Tier • 80 Marks)",
-            "UK A-Level Structured & Extended Response Paper (100 Marks)",
-            "UK BTEC / Pearson Vocational Technical Assessment",
+            "UK GCSE / A-Level Required Practical & Lab Skills Paper (AQA / Edexcel • 60 Marks)",
+            "UK GCSE / IGCSE Theory Paper (Foundation & Higher Tier • 80 Marks)",
+            "UK BTEC / Pearson Vocational Practical & Technical Assessment",
             "UK University Honours Degree Examination (100 Marks)"
         ],
         "USA": [
+            "USA AP / High School Lab Practical & Experimental Design Assessment (50 Points)",
             "USA Common Core / State Standardized Assessment (MCQs + Constructed Response)",
-            "USA Advanced Placement (AP Exam — Section I MCQ & Section II FRQ)",
             "USA Community College / University Midterm & Final Exam (100 Points)"
         ],
         "China": [
-            "China Gaokao National College Entrance Style (选择题 MCQ + 解答题 Structured)",
-            "China Zhongkao Junior Secondary Assessment (100 Marks)",
+            "China National Experimental / Lab Practical Examination (实验操作考试 • 50 Marks)",
+            "China Gaokao / Zhongkao National Style Paper (100 Marks)",
             "China University / Polytechnic Examination (100 Marks)"
         ],
         "India": [
-            "CBSE / ICSE Board Pattern (Section A MCQs, B Short, C Long, D Case-Study • 80 Marks)",
-            "CBSE Science / Computer Practical Examination (30 Marks)",
+            "CBSE / ICSE Board Practical Examination (Lab Experiment, Spotting, Viva Voce • 30 Marks)",
+            "CBSE / ICSE Board Theory Pattern (Section A MCQs, B Short, C Long, D Case-Study • 80 Marks)",
             "AICTE / Indian University Semester Examination (100 Marks)"
         ],
         "Canada": [
+            "Canadian Provincial Science / Tech Lab Practical & Inquiry Assessment (50 Marks)",
             "Canadian Provincial Curriculum Assessment (Knowledge, Thinking, Communication, Application)",
             "Canadian College / University Diploma & Degree Exam (100 Marks)"
         ]
@@ -410,33 +408,36 @@ with tab1:
     with ex_c3:
         gen_subj = st.text_input("📘 Somo / Course Unit:", value="Biology", key="g_sub")
     with ex_c4:
-        paper_code = st.text_input("🔢 Unit / Subject Code:", value="BIO-101")
+        paper_code = st.text_input("🔢 Unit / Subject Code:", value="BIO-231/3")
     with ex_c5:
         exam_duration = st.text_input("⏱️ Muda (Duration):", value="2 HOURS")
 
-    gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="Nutrition in Plants and Animals, Cell Structure, and Transport in Plants", height=85)
+    gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="Food Tests, Enzyme Action, and Osmosis in Plant Tissues", height=85)
 
     text_only_subjects = ["eng", "kisw", "composition", "insha", "fasihi", "lit", "hist", "cre", "ire", "law", "relig", "french", "german", "arabic"]
     is_text_subject = any(w in (gen_subj + " " + exam_format_choice).lower() for w in text_only_subjects)
 
     opt1, opt2 = st.columns(2)
     with opt1:
-        gen_q_count = st.slider("🔢 Idadi ya Maswali:", 3, 25, 4 if is_text_subject and "101/3" in exam_format_choice else 10)
+        gen_q_count = st.slider("🔢 Idadi ya Maswali / Practical Tasks:", 2, 25, 3 if "PRACTICAL" in exam_format_choice.upper() else 10)
     with opt2:
-        include_diagram = st.checkbox("🖼️ Weka Michoro Kwenye Maswali Yanayohitaji (AI inachora SVG halisi kulingana na swali)", value=(not is_text_subject))
+        include_diagram = st.checkbox("🖼️ Weka Michoro / Apparatus Diagrams Kwenye Maswali", value=(not is_text_subject))
 
     students_db = get_students(st.session_state.login_id)
     stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
     selected_stu_label = st.selectbox("👨‍🎓 Chagua Mwanafunzi (au General):", stu_options)
+
     b_col1, b_col2 = st.columns(2)
-    gen_single_btn = b_col1.button("✨ Tengeneza Mtihani & Hifadhi Kwenye Akaunti", use_container_width=True)
+    gen_single_btn = b_col1.button("✨ Tengeneza Mtihani & Answer Script", use_container_width=True)
     gen_auto_btn = b_col2.button(f"⚡ AUTO-GENERATE DARASA ZIMA ({len(students_db)} Students)", use_container_width=True)
+
     if gen_single_btn or gen_auto_btn:
-        max_sc = "100" if ("TVET" in exam_format_choice or "University" in exam_format_choice or "CDACC" in exam_format_choice or "UBTEB" in exam_format_choice or "NECTA" in exam_format_choice) else ("40" if "PRACTICAL" in exam_format_choice else "80")
-        diag_rule = f"Where a visual diagram genuinely tests the specific question you just wrote on ({gen_topic}), synthesize a brand-new, clean inline SVG (width='620' height='260' viewBox='0 0 620 260') on a white canvas (<rect width='620' height='260' fill='#ffffff' stroke='#000000' stroke-width='2'/>) depicting ONLY the exact object or figure in that question, wrapped strictly between [[SVG_START]] and [[SVG_END]] immediately BEFORE its question." if include_diagram else "DO NOT include any [[SVG_START]] tags or diagrams."
+        is_practical = any(k in (exam_format_choice + " " + custom_exam_name).upper() for k in ["PRACTICAL", "PAT", "LAB", "WORKSHOP", "CDACC", "实验"])
+        max_sc = "40" if ("40" in exam_format_choice) else ("50" if ("50" in exam_format_choice or is_practical) else ("30" if "30" in exam_format_choice else "100"))
+        practical_rule = "THIS IS AN OFFICIAL PRACTICAL EXAMINATION: You MUST include (1) CONFIDENTIAL LIST OF APPARATUS, REAGENTS & MATERIALS REQUIRED, (2) Step-by-step experimental/practical procedures, (3) Blank Markdown Observation/Data Recording Tables for candidates to fill in during the practical, and (4) Analysis, calculations, and conclusion questions." if is_practical else "Provide structured questions with dotted answer lines (................................................................................) and right-margin marks."
+        diag_rule = f"Where a visual diagram or apparatus setup genuinely tests the specific question you just wrote on ({gen_topic}), synthesize a clean inline SVG (width='620' height='260' viewBox='0 0 620 260') on a white canvas (<rect width='620' height='260' fill='#ffffff' stroke='#000000' stroke-width='2'/>) wrapped strictly between [[SVG_START]] and [[SVG_END]] immediately BEFORE its question." if include_diagram else "DO NOT include any [[SVG_START]] tags or diagrams."
 
-        exam_prompt = f"You are a Senior National Examiner setting an original, zero-error examination for {st.session_state.school_name} ({country} - {edu_level}), prepared by {st.session_state.full_name}. Exam Title: {custom_exam_name} | Board/Format: {exam_format_choice} | Subject: {gen_subj} ({paper_code}) | Duration: {exam_duration}. Teacher's Covered Topics (Derive ALL questions strictly from these topics): {gen_topic}. RULES: 1. Think from first principles for 100% accuracy. 2. Output clean Unicode math symbols directly without raw LaTeX backslashes. 3. Do NOT print the top candidate/school header box; begin directly at Question 1. 4. Provide dotted answer lines and exact right-margin marks. 5. {diag_rule} 6. Total Questions: {gen_q_count}. After '---' at the end, provide a verified OFFICIAL MARKING SCHEME."
-
+        exam_prompt = f"You are a Senior National Examiner setting an original, zero-error examination for {st.session_state.school_name} ({country} - {edu_level}), prepared by {st.session_state.full_name}. Exam Title: {custom_exam_name} | Board/Format: {exam_format_choice} | Subject: {gen_subj} ({paper_code}) | Duration: {exam_duration}. Teacher's Covered Topics (Derive ALL questions strictly from these topics): {gen_topic}. RULES: 1. Think from first principles for 100% accuracy. 2. Output clean Unicode math symbols directly without raw LaTeX backslashes. 3. Do NOT print the top candidate/school header box; begin directly at Question 1. 4. {practical_rule} 5. {diag_rule} 6. Total Questions/Tasks: {gen_q_count}. 7. At the very end, output '===ANSWER_SCRIPT===' on its own line, followed by a complete, step-by-step **OFFICIAL ANSWER SCRIPT & MARKING SCHEME** (including expected practical results/table values and exact mark allocation)."
         with st.spinner(f"AI inatunga mtihani wa {active_c_key} — {gen_subj}..."):
             try:
                 er = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": exam_prompt}], temperature=0.2, max_tokens=3000)
@@ -472,7 +473,14 @@ with tab1:
 
         exam_body = st.session_state.generated_exam_txt
         clean_body = exam_body.replace(r"\angle", "∠").replace(r"\circ", "°").replace(r"\theta", "θ").replace(r"\text{", "").replace("}", "")
-        svg_parts = re.split(r"(\[\[SVG_START\]\].*?\[\[SVG_END\]\])", clean_body, flags=re.DOTALL)
+        if "===ANSWER_SCRIPT===" in clean_body:
+            paper_only, answer_script_only = clean_body.split("===ANSWER_SCRIPT===", 1)
+        elif "---" in clean_body:
+            paper_only, answer_script_only = clean_body.split("---", 1)
+        else:
+            paper_only, answer_script_only = clean_body, "Marking scheme included in paper."
+
+        svg_parts = re.split(r"(\[\[SVG_START\]\].*?\[\[SVG_END\]\])", paper_only, flags=re.DOTALL)
         html_with_imgs = ""
         for part in svg_parts:
             if part.startswith("[[SVG_START]]") and part.endswith("[[SVG_END]]"):
@@ -481,7 +489,10 @@ with tab1:
                 html_with_imgs += f'<div style="text-align:center; margin:12px 0;">{svg_code}</div>'
             else:
                 st.markdown(part)
-                html_with_imgs += part.split("---")[0].replace("\n", "<br>")
+                html_with_imgs += part.replace("\n", "<br>")
+
+        with st.expander("🔑 Angalia Official Answer Script & Marking Scheme (Siri ya Mwalimu)", expanded=False):
+            st.markdown(answer_script_only)
 
         target_students = students_db if (st.session_state.get("auto_batch_mode") and students_db) else [(0, c_idx_val, c_name_val, class_name, "")]
         pages_html = ""
@@ -498,7 +509,14 @@ with tab1:
             </div>
             """
         full_doc = f"<html><head><meta charset='utf-8'></head><body>{pages_html}</body></html>"
-        st.download_button(f"🖨️ Pakua Karatasi Rasmi Tayari Ku-Print ({len(target_students)} Papers • .HTML)", data=full_doc.encode("utf-8"), file_name=f"Exam_{paper_code.replace('/','_')}_{gen_subj}.html", mime="text/html", use_container_width=True)  
+        ans_html_body = answer_script_only.replace("\n", "<br>")
+        ans_doc = f"<html><head><meta charset='utf-8'></head><body style='font-family: Times New Roman, serif; padding: 30px; color: #000;'><div style='border: 2px solid #000; padding: 15px; margin-bottom: 20px;'><h2 style='text-align:center; margin:0;'>{st.session_state.school_name.upper()}</h2><p style='text-align:center; font-weight:bold;'>OFFICIAL ANSWER SCRIPT & MARKING SCHEME — {paper_code}: {gen_subj.upper()}</p><p style='text-align:center;'>Examiner: {st.session_state.full_name} | {country} ({edu_level})</p></div><div>{ans_html_body}</div></body></html>"
+
+        dl1, dl2 = st.columns(2)
+        with dl1:
+            st.download_button(f"🖨️ Pakua Karatasi ya Mtihani ({len(target_students)} Papers • .HTML)", data=full_doc.encode("utf-8"), file_name=f"Exam_{paper_code.replace('/','_')}_{gen_subj}.html", mime="text/html", use_container_width=True)
+        with dl2:
+            st.download_button("🔑 Pakua Official Answer Script (.HTML)", data=ans_doc.encode("utf-8"), file_name=f"AnswerScript_{paper_code.replace('/','_')}_{gen_subj}.html", mime="text/html", use_container_width=True)
 with tab2:
     st.subheader("📸 Auto-Mark Exams (Hadi Karatasi 50) & Anti-Cheating Integrity Check")
     sc1, sc2 = st.columns(2)
