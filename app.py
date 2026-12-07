@@ -453,15 +453,16 @@ with tab1:
     with ex_c5:
         exam_duration = st.text_input("⏱️ Muda (Duration):", value="2 HOURS")
     gen_topic = st.text_area("🎯 Mada Ulizofundisha (Topics Covered — Mtihani utatoka hapa):", value="1. Computer Hardware & Input/Output Devices\n2. Local Area Networking & Topologies\n3. CPU Architecture & Operating Systems", height=85)
-
-    text_only_subjects = ["eng", "kisw", "comp", "insha", "fasihi", "lit", "hist", "cre", "ire", "bus", "econ", "law", "relig", "social"]
+    text_only_subjects = ["eng", "kisw", "composition", "insha", "fasihi", "lit", "hist", "cre", "ire", "bus", "econ", "law", "relig", "social"]
     is_text_subject = any(w in (gen_subj + " " + exam_format_choice).lower() for w in text_only_subjects)
 
     opt1, opt2 = st.columns(2)
     with opt1:
         gen_q_count = st.slider("🔢 Idadi ya Maswali:", 3, 25, 4 if is_text_subject and "101/3" in exam_format_choice else 10)
     with opt2:
-        include_diagram = st.checkbox("🖼️ Weka Michoro Kwenye Maswali Yanayohitaji (Huzima kiotomatiki kwenye Composition / Languages)", value=(not is_text_subject), disabled=is_text_subject)
+        include_diagram = st.checkbox("🖼️ Weka Michoro / Diagrams Kwenye Mtihani", value=(not is_text_subject))
+        
+    is_text_subject = any(w in (gen_subj + " " + exam_format_choice).lower() for w in text_only_subjects)
 
     students_db = get_students(st.session_state.login_id)
     stu_options = ["General Class Paper (Mistari Tupu ya Kujaza)"] + [f"{s[2]} | Index/Adm: {s[1]}" for s in students_db]
@@ -496,7 +497,8 @@ with tab1:
         rigor_instruction = level_rigor.get(edu_level, level_rigor["3. High School"])
 
         diag_rule = f"Analyze the teacher's topics ({gen_topic}) and select 1 to 2 distinct questions ONLY if a visual diagram genuinely tests the concept. Immediately BEFORE each selected diagram question, output [[DRAW:TOPIC_KEYWORD]] on its own line replacing TOPIC_KEYWORD with the sub-topic, and ask students to identify parts A, B, and C, state their functions, and explain practical applications." if (include_diagram and not is_text_subject) else "DO NOT include any [[DRAW:...]] tags or diagram questions in this exam."
-
+        diag_rule = f"MANDATORY DIAGRAM RULE: You MUST include exactly 2 visual diagram questions in this exam based on ({gen_topic}). Immediately BEFORE the first diagram question, output [[DRAW:{gen_subj} Hardware/Structure]] on its own line. Immediately BEFORE the second diagram question, output [[DRAW:{gen_subj} Network/System]] on its own line. Ask students to identify parts A, B, and C and state their functions." if include_diagram else "DO NOT include any [[DRAW:...]] tags or diagram questions in this exam."
+        
         exam_prompt = f"""
         You are a Chief National Examiner & Senior Academic Professor setting a zero-error examination for **{st.session_state.school_name}** ({country} — {edu_level}), prepared by **{st.session_state.full_name}**.
         Exam Title: **{custom_exam_name}** | Format/Board: **{exam_format_choice}**
