@@ -21,7 +21,12 @@ def get_bg_css():
         """
     return """
     [data-testid="stAppViewContainer"], .stApp {{
-    background: rgba(15, 23, 42, 0.84);
+st.markdown(f"""
+<style>
+{get_bg_css()}
+[data-testid="stHeader"] {{ background: rgba(0,0,0,0) !important; }}
+[data-testid="stMainBlockContainer"] {{
+    background: rgba(15, 23, 42, 0.85);
     backdrop-filter: blur(6px);
     border-radius: 20px;
     padding: 1.8rem;
@@ -30,8 +35,6 @@ def get_bg_css():
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }}
 h1, h2, h3, label, p, li, td, th {{ color: #F8FAFC !important; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }}
-table {{ background-color: rgba(15, 23, 42, 0.92) !important; border-collapse: collapse !important; width: 100% !important; }}
-th, td {{ border: 1px solid rgba(56, 189, 248, 0.4) !important; padding: 8px !important;}}
 h1, h2 {{
     background: linear-gradient(90deg, #38BDF8, #818CF8, #FBBF24);
     -webkit-background-clip: text;
@@ -39,6 +42,8 @@ h1, h2 {{
     text-shadow: none !important;
     font-weight: 800 !important;
 }}
+table {{ background-color: rgba(15, 23, 42, 0.92) !important; border-collapse: collapse !important; width: 100% !important; }}
+th, td {{ border: 1px solid rgba(56, 189, 248, 0.4) !important; padding: 8px !important; }}
 div.stButton > button {{
     background: linear-gradient(135deg, #0284C7 0%, #4F46E5 50%, #7C3AED 100%);
     color: #FFFFFF !important;
@@ -47,7 +52,7 @@ div.stButton > button {{
     font-weight: 700;
 }}
 .teacher-card {{
-    background: rgba(15, 23, 42, 0.78);
+    background: rgba(15, 23, 42, 0.88);
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-left: 5px solid #F59E0B;
     border-radius: 16px;
@@ -56,7 +61,6 @@ div.stButton > button {{
 }}
 </style>
 """, unsafe_allow_html=True)
-
 client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
 def process_avatar(uploaded_file):
